@@ -1,0 +1,89 @@
+:root {
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.05rem, 2.9vw + 0.65rem, 3.15rem);
+  --text-display: clamp(2.5rem, 4.2vw + 0.8rem, 4.5rem);
+  --text-section: clamp(1.95rem, 2.2vw + 1rem, 2.95rem);
+  --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.55rem);
+  --text-lead: clamp(1.0625rem, 0.35vw + 0.95rem, 1.25rem);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  /* Executive Navy & Slate — expresado en OKLCH */
+  --color-paper: oklch(100% 0 0);
+  --color-paper-2: oklch(98.4% 0.003 247.8);
+  --color-paper-3: oklch(95.8% 0.007 248.0);
+  --color-navy: oklch(20.8% 0.044 252.5);
+  --color-navy-2: oklch(25.2% 0.046 252.5);
+  --color-navy-rule: oklch(34.0% 0.038 252.0);
+  --color-navy-ink: oklch(98.4% 0.003 247.8);
+  --color-navy-ink-2: oklch(85.0% 0.014 248.0);
+
+  --color-ink: oklch(20.8% 0.044 252.5);
+  --color-ink-2: oklch(34.5% 0.036 252.0);
+  --color-muted: oklch(45.5% 0.028 252.0);
+  --color-rule: oklch(88.2% 0.012 248.0);
+
+  --color-accent: oklch(35.8% 0.135 262.0);
+  --color-accent-hover: oklch(30.5% 0.125 262.0);
+  --color-accent-tint: oklch(95.5% 0.022 262.0);
+  --color-accent-ink: oklch(98.4% 0.003 247.8);
+  --color-focus: oklch(46.0% 0.175 262.0);
+  --color-focus-dark: oklch(88.0% 0.060 250.0);
+
+  --color-success: oklch(38.2% 0.088 151.0);
+  --color-success-tint: oklch(95.5% 0.018 151.0);
+  --color-alert: oklch(46.8% 0.145 36.0);
+  --color-alert-tint: oklch(96.0% 0.020 36.0);
+  --color-error: oklch(46.8% 0.145 36.0);
+
+  --font-display: "Newsreader", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-outlier: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+  --shadow-card: 0 4px 20px oklch(20.8% 0.044 252.5 / 0.06);
+  --shadow-navy: 0 18px 42px oklch(20.8% 0.044 252.5 / 0.16);
+  --tracking-display: -0.025em;
+
+  --container: 1440px;
+  --gutter: 64px;
+  --gap-columns: 32px;
+  --section-gap-s: 120px;
+  --section-gap: 144px;
+  --section-gap-l: 176px;
+  --nav-height: 76px;
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+}
