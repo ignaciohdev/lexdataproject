@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { asset, resolve } from '$app/paths';
 	import { BRAND_JURISDICTION } from '../lib/brand';
 	import {
 		Activity,
@@ -585,7 +586,7 @@
 				data-alt="Equipo profesional trabajando en conjunto con computadores portátiles en oficina luminosa"
 			>
 				<img
-					src="/images/cm-deep-ellum-12122018-28-1-1920.jpg"
+					src={asset('images/cm-deep-ellum-12122018-28-1-1920.jpg')}
 					width="1920"
 					height="1280"
 					alt="Equipo multidisciplinario colaborando en mesa de trabajo luminosa"
@@ -1003,7 +1004,7 @@
 					<div class="consent-group">
 						<label class="consent-check">
 							<input type="checkbox" bind:checked={consentEvaluation} />
-							<span>Autorizo el tratamiento de mis datos de contacto exclusivamente para gestionar esta evaluación ejecutiva conforme a la <a href="/privacidad">Política de Privacidad</a> (obligatorio).</span>
+							<span>Autorizo el tratamiento de mis datos de contacto exclusivamente para gestionar esta evaluación ejecutiva conforme a la <a href={resolve('/privacidad')}>Política de Privacidad</a> (obligatorio).</span>
 						</label>
 
 						<label class="consent-check">

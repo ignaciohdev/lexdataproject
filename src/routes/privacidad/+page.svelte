@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { BRAND_ARSOPB_EMAIL, BRAND_DPO_OFFICE, BRAND_NAME } from '../../lib/brand';
 	import { ArrowLeft, ShieldCheck } from 'lucide-svelte';
 </script>
@@ -14,7 +15,7 @@
 <section class="legal-hero">
 	<div class="container">
 		<div class="legal-page__head">
-			<a class="legal-page__back" href="/">
+			<a class="legal-page__back" href={resolve('/')}>
 				<ArrowLeft size={15} strokeWidth={1.5} aria-hidden="true" />
 				<span>Volver al inicio</span>
 			</a>
@@ -52,7 +53,7 @@
 						<dd class="mono-value">2 días hábiles</dd>
 					</div>
 				</dl>
-				<a class="btn" href="/derechos-arsopb">
+				<a class="btn" href={resolve('/derechos-arsopb')}>
 					<ShieldCheck size={16} strokeWidth={1.5} aria-hidden="true" />
 					<span>Ir al Portal ARSOPB</span>
 				</a>

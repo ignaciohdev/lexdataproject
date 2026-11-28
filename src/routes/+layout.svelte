@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../app.css';
+	import { asset, resolve } from '$app/paths';
 	import {
 		BRAND_ARSOPB_EMAIL,
 		BRAND_CONTACT_EMAIL,
@@ -19,11 +20,12 @@
 	let portalMessage = $state('');
 	let portalError = $state(false);
 
+	const homeUrl = resolve('/');
 	const navItems = [
-		{ label: 'Marco Regulatorio', href: '/#marco-regulatorio' },
-		{ label: 'Arquitectura de Servicio', href: '/#arquitectura' },
-		{ label: 'Modelos de Cobertura', href: '/#cobertura' },
-		{ label: 'Verificar Sello', href: '/#verificar-sello' }
+		{ label: 'Marco Regulatorio', href: `${homeUrl}#marco-regulatorio` },
+		{ label: 'Arquitectura de Servicio', href: `${homeUrl}#arquitectura` },
+		{ label: 'Modelos de Cobertura', href: `${homeUrl}#cobertura` },
+		{ label: 'Verificar Sello', href: `${homeUrl}#verificar-sello` }
 	];
 
 	function openPortal() {
@@ -57,17 +59,17 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href="/favicon.png" />
+	<link rel="icon" href={asset('favicon.png')} />
 </svelte:head>
 
 <a class="skip" href="#contenido-principal">Ir al contenido principal</a>
 
 <header class="site-header">
 	<div class="container site-header__inner">
-		<a class="site-brand" href="/" aria-label="LexData inicio">
+		<a class="site-brand" href={homeUrl} aria-label="LexData inicio">
 			<img
 				class="brand-logo"
-				src="/images/lexdata-logo-light.png"
+				src={asset('images/lexdata-logo-light.png')}
 				width="731"
 				height="232"
 				alt={BRAND_NAME}
@@ -89,7 +91,7 @@
 					<Lock size={15} strokeWidth={1.5} aria-hidden="true" />
 					<span>Portal Clientes</span>
 				</button>
-				<a class="btn btn--outline" href="/#evaluacion">Solicitar Evaluación Ejecutiva</a>
+				<a class="btn btn--outline" href={`${homeUrl}#evaluacion`}>Solicitar Evaluación Ejecutiva</a>
 			</div>
 		</nav>
 
@@ -131,7 +133,7 @@
 					<Lock size={15} strokeWidth={1.5} aria-hidden="true" />
 					<span>Portal Clientes</span>
 				</button>
-				<a class="btn btn--outline" href="/#evaluacion" onclick={() => (menuOpen = false)}>
+				<a class="btn btn--outline" href={`${homeUrl}#evaluacion`} onclick={() => (menuOpen = false)}>
 					Solicitar Evaluación Ejecutiva
 				</a>
 			</div>
@@ -146,10 +148,10 @@
 <footer class="site-footer">
 	<div class="container site-footer__grid">
 		<div class="site-footer__brand">
-			<a class="site-footer__wordmark" href="/" aria-label="LexData inicio">
+			<a class="site-footer__wordmark" href={homeUrl} aria-label="LexData inicio">
 				<img
 					class="site-footer__logo"
-					src="/images/lexdata-logo-dark.png"
+					src={asset('images/lexdata-logo-dark.png')}
 					width="743"
 					height="244"
 					alt={BRAND_NAME}
@@ -167,20 +169,20 @@
 			<div class="site-footer__col">
 				<h2 class="site-footer__heading">Arquitectura</h2>
 				<ul>
-					<li><a href="/#marco-regulatorio">Marco Regulatorio</a></li>
-					<li><a href="/#arquitectura">Arquitectura de Servicio</a></li>
-					<li><a href="/#simulador">Simulador de Exposición</a></li>
-					<li><a href="/#cobertura">Modelos de Cobertura</a></li>
+					<li><a href={`${homeUrl}#marco-regulatorio`}>Marco Regulatorio</a></li>
+					<li><a href={`${homeUrl}#arquitectura`}>Arquitectura de Servicio</a></li>
+					<li><a href={`${homeUrl}#simulador`}>Simulador de Exposición</a></li>
+					<li><a href={`${homeUrl}#cobertura`}>Modelos de Cobertura</a></li>
 				</ul>
 			</div>
 
 			<div class="site-footer__col">
 				<h2 class="site-footer__heading">Gobernanza y Legal</h2>
 				<ul>
-					<li><a href="/#verificar-sello">Verificar Sello QR</a></li>
-					<li><a href="/privacidad">Política de Privacidad</a></li>
-					<li><a href="/derechos-arsopb">Portal Derechos ARSOPB</a></li>
-					<li><a href="/#evaluacion">Evaluación Ejecutiva</a></li>
+					<li><a href={`${homeUrl}#verificar-sello`}>Verificar Sello QR</a></li>
+					<li><a href={resolve('/privacidad')}>Política de Privacidad</a></li>
+					<li><a href={resolve('/derechos-arsopb')}>Portal Derechos ARSOPB</a></li>
+					<li><a href={`${homeUrl}#evaluacion`}>Evaluación Ejecutiva</a></li>
 				</ul>
 			</div>
 

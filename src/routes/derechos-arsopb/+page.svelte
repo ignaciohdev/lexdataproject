@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { BRAND_ARSOPB_EMAIL, BRAND_NAME } from '../../lib/brand';
 	import { ArrowLeft, CheckCircle2, Clock, FileCheck2, ShieldAlert } from 'lucide-svelte';
 
@@ -96,7 +97,7 @@
 <section class="legal-hero">
 	<div class="container">
 		<div class="legal-page__head">
-			<a class="legal-page__back" href="/">
+			<a class="legal-page__back" href={resolve('/')}>
 				<ArrowLeft size={15} strokeWidth={1.5} aria-hidden="true" />
 				<span>Volver al inicio</span>
 			</a>
