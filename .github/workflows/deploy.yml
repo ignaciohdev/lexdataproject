@@ -1,4 +1,4 @@
-name: Desplegar LexData en GitHub Pages
+name: Desplegar LexCompliance en GitHub Pages
 
 on:
   push:

@@ -90,7 +90,7 @@
 			label: 'Sello Verificable Activo',
 			badgeCode: 'QR PUBLICO',
 			status: 'Folio público operativo',
-			reference: 'Registro LexData Chile',
+			reference: 'Registro LexCompliance Chile',
 			summary:
 				'Tus clientes y contrapartes pueden escanear tu sello QR o buscar el folio en línea para confirmar cumplimiento real.',
 			primaryMetricLabel: 'Folio verificable',
@@ -407,7 +407,7 @@
 </script>
 
 <svelte:head>
-	<title>LexData | Gobierno de Datos, Evidencia Probatoria y Ley N° 21.719</title>
+	<title>LexCompliance | Gobierno de Datos, Evidencia Probatoria y Ley N° 21.719</title>
 	<meta
 		name="description"
 		content="Firma chilena especializada en gobierno de datos, evidencia probatoria, DPO Externo independiente y cumplimiento continuo de la Ley N° 21.719."
@@ -442,7 +442,7 @@
 				<span class="dossier__folio">FOLIO LEX-76543210</span>
 			</div>
 
-			<div class="dossier__list" role="tablist" aria-label="Controles del sistema LexData">
+			<div class="dossier__list" role="tablist" aria-label="Controles del sistema LexCompliance">
 				{#each controls as item}
 					<button
 						type="button"
@@ -543,7 +543,7 @@
 					<tr>
 						<th scope="col">Dimensión</th>
 						<th scope="col">Asesoría Documental Tradicional (Archivos Estáticos)</th>
-						<th scope="col">Ecosistema Corporativo LexData</th>
+						<th scope="col">Ecosistema Corporativo LexCompliance</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -556,7 +556,7 @@
 									<span>{row.traditional}</span>
 								</span>
 							</td>
-							<td class="compare-table__lexdata" data-label="Ecosistema Corporativo LexData">
+							<td class="compare-table__lexdata" data-label="Ecosistema Corporativo LexCompliance">
 								<span class="compare-cell">
 									<CheckCircle2 size={16} strokeWidth={1.5} aria-hidden="true" />
 									<span>{row.lexdata}</span>
@@ -818,7 +818,7 @@
 				</div>
 
 				<form class="verifier__form" onsubmit={handleSealSearch}>
-					<label class="field__label" for="folio-search">Folio registral LexData</label>
+					<label class="field__label" for="folio-search">Folio registral LexCompliance</label>
 					<div class="verifier__row">
 						<input
 							class="field__input"

@@ -66,7 +66,7 @@
 
 <header class="site-header">
 	<div class="container site-header__inner">
-		<a class="site-brand" href={homeUrl} aria-label="LexData inicio">
+		<a class="site-brand" href={homeUrl} aria-label={`${BRAND_NAME} inicio`}>
 			<img
 				class="brand-logo"
 				src={asset('images/lexdata-logo-light.png')}
@@ -148,7 +148,7 @@
 <footer class="site-footer">
 	<div class="container site-footer__grid">
 		<div class="site-footer__brand">
-			<a class="site-footer__wordmark" href={homeUrl} aria-label="LexData inicio">
+			<a class="site-footer__wordmark" href={homeUrl} aria-label={`${BRAND_NAME} inicio`}>
 				<img
 					class="site-footer__logo"
 					src={asset('images/lexdata-logo-dark.png')}
@@ -209,7 +209,7 @@
 	<div class="container site-footer__bottom">
 		<span class="site-footer__seal">
 			<ShieldCheck size={15} strokeWidth={1.5} aria-hidden="true" />
-			<span>LexData · Cumplimiento Ley N° 21.719 y compatibilidad Ley N° 21.663</span>
+			<span>{BRAND_NAME} · Cumplimiento Ley N° 21.719 y compatibilidad Ley N° 21.663</span>
 		</span>
 		<span class="site-footer__credits" data-credits="true">
 			Fotografías: <a href="https://commons.wikimedia.org/wiki/File:CM_Deep_Ellum_12122018-28_(1).jpg">Thecommondesk</a> (CC BY-SA 4.0, Wikimedia Commons)
@@ -227,7 +227,7 @@
 >
 	<div class="portal-dialog__head">
 		<div>
-			<h2 class="portal-dialog__title" id="portal-clientes-titulo">Portal de Evidencia LexData</h2>
+			<h2 class="portal-dialog__title" id="portal-clientes-titulo">Portal de Evidencia {BRAND_NAME}</h2>
 		</div>
 		<button
 			type="button"

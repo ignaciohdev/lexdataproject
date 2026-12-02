@@ -8,7 +8,7 @@
 	<title>Política de Privacidad | {BRAND_NAME} · Ley N° 21.719</title>
 	<meta
 		name="description"
-		content="Política de tratamiento de datos personales de LexData conforme a la Ley N° 21.719 de la República de Chile."
+		content="Política de tratamiento de datos personales de LexCompliance conforme a la Ley N° 21.719 de la República de Chile."
 	/>
 </svelte:head>
 
