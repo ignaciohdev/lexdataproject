@@ -4,7 +4,9 @@
 	import {
 		AlertTriangle,
 		CheckCircle2,
+		Compass,
 		Database,
+		Eye,
 		FileCheck2,
 		Fingerprint,
 		Lock,
@@ -215,6 +217,29 @@
 			title: 'Informe Ejecutivo y Plan de Correcciones',
 			detail:
 				'Entregamos el mapa de brechas legales y una guía priorizada por severidad para que tu equipo técnico resuelva lo crítico.'
+		}
+	];
+
+	const corporateValues = [
+		{
+			index: '01',
+			title: 'Rigor Técnico',
+			detail: 'Precisión jurídica y actualización constante frente a nuevas leyes y normativas.'
+		},
+		{
+			index: '02',
+			title: 'Prevención Proactiva',
+			detail: 'Anticipación a contingencias antes de que se conviertan en sanciones o crisis reputacionales.'
+		},
+		{
+			index: '03',
+			title: 'Claridad y Trazabilidad',
+			detail: 'Traducción de leyes complejas en protocolos prácticos, medibles y fáciles de auditar.'
+		},
+		{
+			index: '04',
+			title: 'Confidencialidad e Integridad',
+			detail: 'Resguardo absoluto de la información y compromiso ético en cada proceso.'
 		}
 	];
 
@@ -898,7 +923,79 @@
 	</div>
 </section>
 
-<section class="section section--white" id="verificar-sello" aria-labelledby="titulo-verificador">
+<section class="section section--white" id="quienes-somos" aria-labelledby="titulo-quienes-somos">
+	<div class="container">
+		<div class="about-split">
+			<div class="about-copy">
+				<h2 class="section__title" id="titulo-quienes-somos">Quiénes somos</h2>
+				<div class="about-paragraphs">
+					<p>
+						En LexCompliance integramos asesoría jurídica especializada y herramientas metodológicas modernas para blindar a las organizaciones frente a los desafíos regulatorios actuales, con foco en protección de datos personales, prevención de riesgos y gobierno corporativo.
+					</p>
+					<p>
+						Nuestro enfoque combina rigurosidad normativa con agilidad práctica: diseñamos modelos de cumplimiento trazables y a la medida que evitan sanciones, fortalecen la confianza de clientes y socios estratégicos, y preparan a tu empresa para operar bajo los más altos estándares legales.
+					</p>
+				</div>
+			</div>
+
+			<figure class="about-photo" data-slot="about">
+				<img
+					src={asset('images/quienes-somos.jpg')}
+					width="1200"
+					height="896"
+					alt="Abogada especialista y especialista en tecnología de LexCompliance revisando documentación normativa y arquitectura de sistemas en Santiago"
+					loading="lazy"
+					style="object-position: 50% 42%"
+				/>
+				<figcaption class="team-feature__credit" data-keep="true">
+					Equipo multidisciplinario de Derecho y Tecnología · Santiago, Chile
+				</figcaption>
+			</figure>
+		</div>
+
+		<div class="mission-vision">
+			<article class="mv-card mv-card--mission">
+				<div class="mv-card__head">
+					<Compass size={18} strokeWidth={1.6} aria-hidden="true" />
+					<h3 class="mv-card__title">Misión</h3>
+				</div>
+				<p class="mv-card__body">
+					Brindar soluciones integrales de cumplimiento normativo, auditoría tecnológica y gestión de riesgos legales que protejan la continuidad operacional, la reputación y el crecimiento sostenible de nuestros clientes, transformando exigencias regulatorias complejas en procesos claros, trazables y auditables.
+				</p>
+			</article>
+
+			<article class="mv-card mv-card--vision">
+				<div class="mv-card__head">
+					<Eye size={18} strokeWidth={1.6} aria-hidden="true" />
+					<h3 class="mv-card__title">Visión</h3>
+				</div>
+				<p class="mv-card__body">
+					Ser el aliado estratégico referente en cumplimiento normativo, tecnología aplicada y gobierno corporativo en la región, convirtiendo la prevención de riesgos legales en una ventaja competitiva accesible, transparente y medible para organizaciones de todo tamaño.
+				</p>
+			</article>
+		</div>
+
+		<div class="values-band">
+			<div class="values-band__head">
+				<h3 class="values-band__title">Valores corporativos</h3>
+				<p class="values-band__lede">
+					Cuatro pilares refuerzan la identidad y el criterio de trabajo de LexCompliance.
+				</p>
+			</div>
+
+			<div class="values-grid">
+				{#each corporateValues as value}
+					<article class="value-item">
+						<h4 class="value-item__title">{value.title}</h4>
+						<p class="value-item__desc">{value.detail}</p>
+					</article>
+				{/each}
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="section section--slate" id="verificar-sello" aria-labelledby="titulo-verificador">
 	<div class="container">
 		<div class="verify-contact">
 			<div class="verifier">

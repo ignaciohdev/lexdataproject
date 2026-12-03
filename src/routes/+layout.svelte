@@ -23,6 +23,7 @@
 		{ label: 'Qué Auditamos', href: `${homeUrl}#que-auditamos` },
 		{ label: 'Metodología', href: `${homeUrl}#metodologia` },
 		{ label: 'Servicios', href: `${homeUrl}#servicios` },
+		{ label: 'Quiénes Somos', href: `${homeUrl}#quienes-somos` },
 		{ label: 'Verificar Sello', href: `${homeUrl}#verificar-sello` }
 	];
 </script>
@@ -132,6 +133,7 @@
 					<li><a href={`${homeUrl}#metodologia`}>Metodología</a></li>
 					<li><a href={`${homeUrl}#simulador`}>Simulador de Riesgo</a></li>
 					<li><a href={`${homeUrl}#servicios`}>Servicios</a></li>
+					<li><a href={`${homeUrl}#quienes-somos`}>Quiénes Somos</a></li>
 				</ul>
 			</div>
 
