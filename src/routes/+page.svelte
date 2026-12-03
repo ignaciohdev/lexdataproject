@@ -653,20 +653,16 @@
 				</p>
 			</div>
 
-			<figure
-				class="team-feature__photo"
-				data-slot="team"
-				data-alt="Equipo profesional trabajando en conjunto con computadores portátiles en oficina luminosa"
-			>
+			<figure class="team-feature__photo">
 				<img
 					src={asset('images/cm-deep-ellum-12122018-28-1-1920.jpg')}
 					width="1920"
 					height="1280"
 					alt="Equipo multidisciplinario colaborando en mesa de trabajo luminosa"
-					loading="lazy"
+					decoding="async"
 					style="object-position: 50% 42%"
 				/>
-				<figcaption class="team-feature__credit" data-keep="true">
+				<figcaption class="team-feature__credit">
 					Fotografía: <a href="https://commons.wikimedia.org/wiki/File:CM_Deep_Ellum_12122018-28_(1).jpg">Thecommondesk</a> (CC BY-SA 4.0, Wikimedia Commons)
 				</figcaption>
 			</figure>
@@ -938,16 +934,16 @@
 				</div>
 			</div>
 
-			<figure class="about-photo" data-slot="about">
+			<figure class="about-photo">
 				<img
 					src={asset('images/quienes-somos.jpg')}
 					width="1200"
 					height="896"
 					alt="Abogada especialista y especialista en tecnología de LexCompliance revisando documentación normativa y arquitectura de sistemas en Santiago"
-					loading="lazy"
+					decoding="async"
 					style="object-position: 50% 42%"
 				/>
-				<figcaption class="team-feature__credit" data-keep="true">
+				<figcaption class="team-feature__credit">
 					Equipo multidisciplinario de Derecho y Tecnología · Santiago, Chile
 				</figcaption>
 			</figure>

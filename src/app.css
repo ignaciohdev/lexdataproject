@@ -663,34 +663,22 @@
 
 .team-feature__photo {
   margin: 0;
-  aspect-ratio: 16 / 10;
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
 }
 
 .team-feature__photo > img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   outline: 1px solid color-mix(in oklch, var(--color-ink) 8%, transparent);
   outline-offset: -1px;
 }
 
 .team-feature__credit {
-  position: relative;
-  z-index: 2;
   margin-top: var(--space-xs);
   font-size: var(--text-xs);
   color: var(--color-muted);
-}
-
-.team-feature__photo[data-slot] {
-  overflow: visible;
-  background: transparent;
-}
-
-.team-feature__photo[data-slot] > img {
-  position: static;
-  aspect-ratio: 16 / 10;
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
 }
 
 .pillars {
@@ -1115,17 +1103,12 @@
 
 .about-photo {
   margin: 0;
-  border-radius: var(--radius-card);
 }
 
-.about-photo[data-slot] {
-  overflow: visible;
-  background: transparent;
-}
-
-.about-photo[data-slot] > img {
-  position: static;
+.about-photo > img {
+  width: 100%;
   aspect-ratio: 4 / 3;
+  object-fit: cover;
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   outline: 1px solid color-mix(in oklch, var(--color-ink) 8%, transparent);
