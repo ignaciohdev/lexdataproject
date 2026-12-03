@@ -67,6 +67,7 @@
   --radius-pill: 999px;
   --rule-hair: 1px;
   --shadow-card: 0 4px 20px oklch(20.8% 0.044 252.5 / 0.06);
+  --shadow-dossier: 0 12px 36px oklch(20.8% 0.044 252.5 / 0.09);
   --shadow-navy: 0 18px 42px oklch(20.8% 0.044 252.5 / 0.16);
   --tracking-display: -0.025em;
 

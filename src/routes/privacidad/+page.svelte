@@ -33,15 +33,15 @@
 			<div class="privacy-rail__panel">
 				<h2 class="privacy-rail__title">Índice normativo</h2>
 				<ol class="privacy-rail__index">
-					<li><a href="#priv-responsable">Responsable y DPO</a></li>
+					<li><a href="#priv-responsable">Responsable</a></li>
 					<li><a href="#priv-licitud">Bases de licitud</a></li>
-					<li><a href="#priv-seguridad">Trazabilidad SHA-256</a></li>
+					<li><a href="#priv-seguridad">Registro y seguridad</a></li>
 					<li><a href="#priv-conservacion">Conservación</a></li>
 					<li><a href="#priv-arsopb">Derechos ARSOPB</a></li>
 				</ol>
 				<dl class="privacy-rail__meta">
 					<div>
-						<dt>Supervisión independiente</dt>
+						<dt>Responsable</dt>
 						<dd>{BRAND_DPO_OFFICE}</dd>
 					</div>
 					<div>
@@ -62,12 +62,12 @@
 
 		<div class="legal-doc">
 			<article class="legal-article" id="priv-responsable">
-				<h2>1. Responsable del tratamiento y gobernanza</h2>
+				<h2>1. Responsable del tratamiento y alcance</h2>
 				<p>
-					{BRAND_NAME}, firma chilena dedicada a gobierno de datos, evidencia probatoria y cumplimiento normativo, actúa como responsable respecto de los datos corporativos y de contacto recogidos en este sitio web.
+					{BRAND_NAME}, firma chilena de Auditoría Técnica y Legal de Sistemas y Bases de Datos para el cumplimiento de la Ley N° 21.719, actúa como responsable respecto de los datos corporativos y de contacto recogidos en este sitio web (Política de Privacidad v1.0).
 				</p>
 				<p>
-					La supervisión independiente del cumplimiento recae en la {BRAND_DPO_OFFICE}, integrada por nuestro Equipo Jurídico e Ingeniería de Datos sin vinculación comercial con la fuerza de ventas.
+					La revisión de solicitudes y el resguardo de antecedentes recaen en nuestro {BRAND_DPO_OFFICE}.
 				</p>
 			</article>
 
@@ -75,12 +75,12 @@
 				<h2>2. Finalidades y bases de licitud (Artículos 12 y 13)</h2>
 				<dl class="legal-dl">
 					<div>
-						<dt>Evaluación ejecutiva y diagnóstico normativo</dt>
+						<dt>Respuesta a evaluaciones y propuestas comerciales</dt>
 						<dd>Base de licitud: consentimiento expreso e inequívoco del titular y ejecución de medidas precontractuales solicitadas.</dd>
 					</div>
 					<div>
-						<dt>Comunicaciones técnicas del DPO Externo</dt>
-						<dd>Base de licitud: consentimiento granular opcional mediante casilla no pre-marcada y revocable en cualquier momento.</dd>
+						<dt>Alertas técnicas y novedades sobre la Ley N° 21.719</dt>
+						<dd>Base de licitud: consentimiento granular opcional mediante casilla no pre-marcada, revocable en cualquier momento.</dd>
 					</div>
 					<div>
 						<dt>Gestión de solicitudes ARSOPB</dt>
@@ -90,9 +90,9 @@
 			</article>
 
 			<article class="legal-article" id="priv-seguridad">
-				<h2>3. Seguridad, minimización y trazabilidad probatoria</h2>
+				<h2>3. Seguridad, minimización y registro de consentimiento</h2>
 				<p>
-					Cada registro de consentimiento incorpora marca de tiempo verificable y huella criptográfica SHA-256 para acreditar la licitud del tratamiento ante la Agencia de Protección de Datos Personales. Los accesos comerciales internos operan bajo enmascaramiento de identificadores personales.
+					Cada registro de consentimiento incorpora marca de fecha, hora y versión aceptada de esta política para acreditar la licitud del tratamiento. Durante nuestras auditorías técnicas revisamos arquitectura y permisos en solo lectura, sin copiar ni extraer bases reales de clientes.
 				</p>
 			</article>
 

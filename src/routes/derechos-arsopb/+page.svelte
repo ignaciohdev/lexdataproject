@@ -103,7 +103,7 @@
 			</a>
 			<h1 class="legal-page__title">Portal Público de Derechos ARSOPB</h1>
 			<p class="legal-page__lede">
-				Canal directo ante la Oficina del DPO Externo Independiente con bloqueo temporal preventivo de 2 días hábiles.
+				Canal directo ante {BRAND_NAME} para ejercer derechos bajo la Ley N° 21.719, con bloqueo temporal preventivo de 2 días hábiles.
 			</p>
 		</div>
 	</div>
