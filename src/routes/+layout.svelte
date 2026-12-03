@@ -69,9 +69,9 @@
 		<a class="site-brand" href={homeUrl} aria-label={`${BRAND_NAME} inicio`}>
 			<img
 				class="brand-logo"
-				src={asset('images/lexdata-logo-light.png')}
-				width="731"
-				height="232"
+				src={asset('images/lexcompliance-logo-light.png')}
+				width="835"
+				height="210"
 				alt={BRAND_NAME}
 			/>
 			<span class="brand-divider" aria-hidden="true">|</span>
@@ -151,9 +151,9 @@
 			<a class="site-footer__wordmark" href={homeUrl} aria-label={`${BRAND_NAME} inicio`}>
 				<img
 					class="site-footer__logo"
-					src={asset('images/lexdata-logo-dark.png')}
-					width="743"
-					height="244"
+					src={asset('images/lexcompliance-logo-dark.png')}
+					width="835"
+					height="210"
 					alt={BRAND_NAME}
 				/>
 			</a>
