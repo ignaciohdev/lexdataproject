@@ -45,7 +45,7 @@
 			label: 'Matriz RAT (Art. 14 ter)',
 			badgeCode: 'ART. 14 TER',
 			status: 'Verificada y vigente',
-			reference: '2026-11-28T14:30:00-03:00',
+			reference: 'Revisión vigente · Nov 2026',
 			summary:
 				'Mantenemos al día qué datos trata tu empresa, por qué base legal los usa y cuánto tiempo puede conservarlos.',
 			primaryMetricLabel: 'Base de licitud',
@@ -60,7 +60,7 @@
 			label: 'Trazabilidad SHA-256',
 			badgeCode: 'RFC 6234',
 			status: 'Sellado criptográfico activo',
-			reference: '2026-11-28T14:31:12-03:00',
+			reference: 'Bitácora inmutable · SHA-256',
 			summary:
 				'Cada permiso otorgado por un cliente y cada acceso en tu CRM queda respaldado con fecha exacta y huella digital.',
 			primaryMetricLabel: 'Digest SHA-256',
@@ -75,7 +75,7 @@
 			label: 'Canal de Brechas 72h',
 			badgeCode: 'SLA <= 72H',
 			status: 'Protocolo en guardia',
-			reference: 'Art. 14 quinquies',
+			reference: 'Art. 14 quinquies · 72 h',
 			summary:
 				'Si ocurre un incidente de seguridad, activamos contención y preparamos el aviso oficial antes de que venzan las 72 horas.',
 			primaryMetricLabel: 'Ventana regulatoria',
