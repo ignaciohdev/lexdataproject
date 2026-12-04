@@ -1,5 +1,9 @@
 <script lang="ts">
 	import { asset, resolve } from '$app/paths';
+	import { untrack } from 'svelte';
+	import { flip } from 'svelte/animate';
+	import { cubicOut } from 'svelte/easing';
+	import { Tween } from 'svelte/motion';
 	import { BRAND_JURISDICTION, BRAND_MOTTO } from '../lib/brand';
 	import { folioFromHash, sha256Hex } from '../lib/hash';
 	import {
@@ -266,13 +270,56 @@
 		}
 	];
 
-	// Simulador de Riesgo Técnico-Legal (Svelte 5 Runes)
+	// Simulador de exposición (Svelte 5 Runes)
+	// Cada respuesta suma o resta una exposición referencial en UTM, con tope en 20.000 UTM
+	// (máximo legal por infracción gravísima). Es una escala orientativa, no una predicción de multa.
 	type PlatformKind = 'web' | 'store' | 'sensitive';
-	type DocKind = 'none' | 'policies' | 'partial';
+	type DocKind = 'none' | 'policies' | 'partial' | 'audited';
+	type TechKey = 'noConsentVersion' | 'fakeDelete' | 'sensitiveFields' | 'unmappedThirdParties';
+
+	const SIM_MAX_UTM = 20000;
+	const utmFormat = new Intl.NumberFormat('es-CL');
+	const fmt = (value: number) => utmFormat.format(Math.round(value));
+
+	const platformOptions: { id: PlatformKind; label: string; utm: number }[] = [
+		{ id: 'web', label: 'Sitio web / Formularios', utm: 1500 },
+		{ id: 'store', label: 'Tienda online / App propia', utm: 3000 },
+		{ id: 'sensitive', label: 'Plataforma digital / Sistema con datos sensibles', utm: 5000 }
+	];
+
+	const techRisks: { key: TechKey; label: string; utm: number }[] = [
+		{
+			key: 'noConsentVersion',
+			label: 'No guardamos qué versión de la política aceptó cada usuario',
+			utm: 3500
+		},
+		{
+			key: 'fakeDelete',
+			label: 'Al eliminar un usuario solo desactivamos su cuenta, sin borrar sus datos',
+			utm: 3000
+		},
+		{
+			key: 'sensitiveFields',
+			label: 'Almacenamos RUT, datos de salud, biométricos o financieros',
+			utm: 4000
+		},
+		{
+			key: 'unmappedThirdParties',
+			label: 'Enviamos datos a terceros (CRM, pasarelas, publicidad) sin inventario técnico',
+			utm: 3000
+		}
+	];
+
+	const docOptions: { id: DocKind; label: string; utm: number }[] = [
+		{ id: 'none', label: 'Sin políticas ni Matriz RAT', utm: 3500 },
+		{ id: 'policies', label: 'Solo políticas redactadas, sin revisión técnica', utm: 2500 },
+		{ id: 'partial', label: 'Revisión parcial', utm: 1000 },
+		{ id: 'audited', label: 'Auditoría técnica reciente de código y base de datos', utm: 500 }
+	];
 
 	let simPlatform = $state<PlatformKind>('store');
 	let simDocs = $state<DocKind>('policies');
-	let simTech = $state({
+	let simTech = $state<Record<TechKey, boolean>>({
 		noConsentVersion: true,
 		fakeDelete: false,
 		sensitiveFields: false,
@@ -280,52 +327,78 @@
 	});
 
 	const simulation = $derived.by(() => {
-		let score = 0;
-		if (simPlatform === 'web') score += 1;
-		else if (simPlatform === 'store') score += 2;
-		else score += 3;
+		const contributions: { id: string; label: string; utm: number }[] = [];
 
-		if (simTech.noConsentVersion) score += 2;
-		if (simTech.fakeDelete) score += 2;
-		if (simTech.sensitiveFields) score += 2;
-		if (simTech.unmappedThirdParties) score += 2;
+		const platform = platformOptions.find((o) => o.id === simPlatform)!;
+		contributions.push({ id: `plat-${platform.id}`, label: platform.label, utm: platform.utm });
 
-		if (simDocs === 'none') score += 3;
-		else if (simDocs === 'policies') score += 2;
-		else score += 1;
-
-		const isHigh = score >= 5;
-		const isCritical = simPlatform === 'sensitive' || simTech.sensitiveFields || score >= 9;
-
-		if (!isHigh) {
-			return {
-				score,
-				level: 'Moderada',
-				priorityLabel: 'Enfoque preventivo antes de octubre 2027',
-				ratio: 0.38,
-				tone: 'success' as const,
-				penaltyCap: 'Exposición Moderada (hasta 5.000 UTM)',
-				recommended: '01 · Diagnóstico Express',
-				serviceValue: 'Diagnóstico Express' as ServiceName,
-				rationale:
-					'Tu plataforma muestra menor superficie de riesgo, pero conviene validar el registro de consentimientos y la Matriz RAT con tiempo antes de la entrada en vigencia.'
-			};
+		for (const risk of techRisks) {
+			if (simTech[risk.key]) contributions.push({ id: risk.key, label: risk.label, utm: risk.utm });
 		}
 
+		const doc = docOptions.find((o) => o.id === simDocs)!;
+		contributions.push({ id: `doc-${doc.id}`, label: doc.label, utm: doc.utm });
+
+		const raw = contributions.reduce((sum, item) => sum + item.utm, 0);
+		const total = Math.min(SIM_MAX_UTM, raw);
+		const drivers = [...contributions].sort((a, b) => b.utm - a.utm).slice(0, 3);
+
+		if (total < 6000) {
+			return {
+				total,
+				drivers,
+				level: 'Baja',
+				color: 'var(--color-success)',
+				ink: 'var(--color-navy-ink)',
+				alert: false,
+				rationale:
+					'Tu superficie de riesgo es menor. Aun así conviene verificar el registro de consentimiento y el flujo de eliminación antes de la entrada en vigencia.'
+			};
+		}
+		if (total < 12000) {
+			return {
+				total,
+				drivers,
+				level: 'Media',
+				color: 'oklch(78% 0.15 78)',
+				ink: 'var(--color-navy)',
+				alert: true,
+				rationale:
+					'Hay brechas que un documento legal por sí solo no cubre. Verificar el código y la base de datos te permite priorizar qué corregir primero.'
+			};
+		}
+		if (total < 17000) {
+			return {
+				total,
+				drivers,
+				level: 'Alta',
+				color: 'var(--color-alert)',
+				ink: 'var(--color-navy-ink)',
+				alert: true,
+				rationale:
+					'Tus sistemas presentan brechas técnicas que una política de privacidad no resuelve. Conviene revisar el código, la estructura de la base de datos y los flujos de eliminación.'
+			};
+		}
 		return {
-			score,
-			level: 'Alta',
-			priorityLabel: 'Prioridad crítica',
-			ratio: isCritical ? 0.92 : 0.72,
-			tone: 'alert' as const,
-			penaltyCap: isCritical
-				? 'Hasta 20.000 UTM según gravedad'
-				: 'Hasta 10.000 - 20.000 UTM según gravedad',
-			recommended: '02 · Auditoría Integral de Código y Bases de Datos',
-			serviceValue: 'Auditoría Integral de Código y Bases de Datos' as ServiceName,
+			total,
+			drivers,
+			level: 'Crítica',
+			color: 'var(--color-alert)',
+			ink: 'var(--color-navy-ink)',
+			alert: true,
 			rationale:
-				'Tus sistemas presentan brechas técnicas que un documento legal por sí solo no cubre. Se requiere revisar código, estructura de base de datos y flujos de eliminación antes de las fiscalizaciones.'
+				'Combinas datos sensibles, borrado aparente o terceros sin control. Es el escenario con mayor exposición ante una fiscalización.'
 		};
+	});
+
+	const reduceMotion =
+		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const exposure = new Tween(
+		untrack(() => simulation.total),
+		{ duration: reduceMotion ? 0 : 650, easing: cubicOut }
+	);
+	$effect(() => {
+		exposure.target = simulation.total;
 	});
 
 	const services: {
@@ -776,115 +849,72 @@
 		<div class="simulator">
 			<div class="simulator__controls">
 				<fieldset class="sim-group">
-					<legend class="sim-group__legend">1. Tipo de plataforma</legend>
-					<div class="sim-choices">
-						<label class="sim-choice" class:sim-choice--active={simPlatform === 'web'}>
-							<input
-								class="visually-hidden"
-								type="radio"
-								name="sim-platform"
-								value="web"
-								checked={simPlatform === 'web'}
-								onchange={() => (simPlatform = 'web')}
-							/>
-							<span>Sitio web / Formularios</span>
-						</label>
-						<label class="sim-choice" class:sim-choice--active={simPlatform === 'store'}>
-							<input
-								class="visually-hidden"
-								type="radio"
-								name="sim-platform"
-								value="store"
-								checked={simPlatform === 'store'}
-								onchange={() => (simPlatform = 'store')}
-							/>
-							<span>Tienda online / App propia</span>
-						</label>
-						<label class="sim-choice" class:sim-choice--active={simPlatform === 'sensitive'}>
-							<input
-								class="visually-hidden"
-								type="radio"
-								name="sim-platform"
-								value="sensitive"
-								checked={simPlatform === 'sensitive'}
-								onchange={() => (simPlatform = 'sensitive')}
-							/>
-							<span>Plataforma digital / Sistema con datos sensibles</span>
-						</label>
+					<legend class="sim-group__legend"><span class="sim-group__num">1</span> Tipo de plataforma</legend>
+					<div class="sim-options">
+						{#each platformOptions as option (option.id)}
+							<label class="sim-option" class:sim-option--active={simPlatform === option.id}>
+								<input
+									class="visually-hidden"
+									type="radio"
+									name="sim-platform"
+									value={option.id}
+									checked={simPlatform === option.id}
+									onchange={() => (simPlatform = option.id)}
+								/>
+								<span class="sim-option__label">{option.label}</span>
+								<span class="sim-option__impact">+{fmt(option.utm)} UTM</span>
+							</label>
+						{/each}
 					</div>
 				</fieldset>
 
 				<fieldset class="sim-group">
-					<legend class="sim-group__legend">2. Estado técnico actual</legend>
-					<div class="sim-checks">
-						<label class="sim-check">
-							<input type="checkbox" bind:checked={simTech.noConsentVersion} />
-							<span>No guardamos registro de qué versión de la política aceptó cada usuario</span>
-						</label>
-						<label class="sim-check">
-							<input type="checkbox" bind:checked={simTech.fakeDelete} />
-							<span>Al eliminar un usuario solo desactivamos su cuenta sin borrar sus datos</span>
-						</label>
-						<label class="sim-check">
-							<input type="checkbox" bind:checked={simTech.sensitiveFields} />
-							<span>Almacenamos RUT, datos de salud, biométricos o financieros</span>
-						</label>
-						<label class="sim-check">
-							<input type="checkbox" bind:checked={simTech.unmappedThirdParties} />
-							<span>Enviamos datos a terceros (CRMs, pasarelas, publicidad) sin inventario técnico</span>
-						</label>
+					<legend class="sim-group__legend"><span class="sim-group__num">2</span> Estado técnico actual</legend>
+					<div class="sim-options">
+						{#each techRisks as risk (risk.key)}
+							<label class="sim-option sim-option--check" class:sim-option--active={simTech[risk.key]}>
+								<input class="visually-hidden" type="checkbox" bind:checked={simTech[risk.key]} />
+								<span class="sim-option__label">{risk.label}</span>
+								<span class="sim-option__impact">+{fmt(risk.utm)} UTM</span>
+							</label>
+						{/each}
 					</div>
 				</fieldset>
 
 				<fieldset class="sim-group">
-					<legend class="sim-group__legend">3. Respaldo documental actual</legend>
-					<div class="sim-choices">
-						<label class="sim-choice" class:sim-choice--active={simDocs === 'none'}>
-							<input
-								class="visually-hidden"
-								type="radio"
-								name="sim-docs"
-								value="none"
-								checked={simDocs === 'none'}
-								onchange={() => (simDocs = 'none')}
-							/>
-							<span>Sin políticas ni Matriz RAT</span>
-						</label>
-						<label class="sim-choice" class:sim-choice--active={simDocs === 'policies'}>
-							<input
-								class="visually-hidden"
-								type="radio"
-								name="sim-docs"
-								value="policies"
-								checked={simDocs === 'policies'}
-								onchange={() => (simDocs = 'policies')}
-							/>
-							<span>Solo políticas redactadas (sin revisión técnica)</span>
-						</label>
-						<label class="sim-choice" class:sim-choice--active={simDocs === 'partial'}>
-							<input
-								class="visually-hidden"
-								type="radio"
-								name="sim-docs"
-								value="partial"
-								checked={simDocs === 'partial'}
-								onchange={() => (simDocs = 'partial')}
-							/>
-							<span>Revisión parcial</span>
-						</label>
+					<legend class="sim-group__legend"><span class="sim-group__num">3</span> Respaldo documental y técnico</legend>
+					<div class="sim-options">
+						{#each docOptions as option (option.id)}
+							<label class="sim-option" class:sim-option--active={simDocs === option.id}>
+								<input
+									class="visually-hidden"
+									type="radio"
+									name="sim-docs"
+									value={option.id}
+									checked={simDocs === option.id}
+									onchange={() => (simDocs = option.id)}
+								/>
+								<span class="sim-option__label">{option.label}</span>
+								<span class="sim-option__impact">+{fmt(option.utm)} UTM</span>
+							</label>
+						{/each}
 					</div>
 				</fieldset>
 			</div>
 
-			<aside class="simulator__result" aria-live="polite">
+			<aside
+				class="simulator__result"
+				aria-label="Resultado del simulador"
+				style={`--sim-tone: ${simulation.color}; --sim-ink: ${simulation.ink}`}
+			>
+				<p class="visually-hidden" aria-live="polite">
+					Exposición {simulation.level}: aproximadamente {fmt(simulation.total)} UTM.
+				</p>
+
 				<div class="simulator__result-head">
-					<span class="simulator__result-label">{simulation.priorityLabel}</span>
-					<span
-						class="simulator__badge"
-						class:simulator__badge--alert={simulation.tone === 'alert'}
-						class:simulator__badge--success={simulation.tone === 'success'}
-					>
-						{#if simulation.tone === 'alert'}
+					<span class="simulator__result-label">Exposición referencial a multas</span>
+					<span class="simulator__badge">
+						{#if simulation.alert}
 							<AlertTriangle size={15} strokeWidth={1.5} aria-hidden="true" />
 						{:else}
 							<CheckCircle2 size={15} strokeWidth={1.5} aria-hidden="true" />
@@ -893,31 +923,44 @@
 					</span>
 				</div>
 
-				<p class="simulator__cap">{simulation.penaltyCap}</p>
+				<p class="simulator__cap" aria-hidden="true">
+					<span class="simulator__cap-num">≈ {fmt(exposure.current)}</span>
+					<span class="simulator__cap-unit">UTM</span>
+				</p>
 
-				<div class="simulator__meter" aria-hidden="true">
-					<span
-						class="simulator__meter-fill"
-						class:simulator__meter-fill--alert={simulation.tone === 'alert'}
-						class:simulator__meter-fill--success={simulation.tone === 'success'}
-						style={`transform: scaleX(${simulation.ratio})`}
-					></span>
+				<div class="simulator__scale" aria-hidden="true">
+					<div class="simulator__meter">
+						<span
+							class="simulator__meter-fill"
+							style={`transform: scaleX(${Math.min(1, exposure.current / SIM_MAX_UTM)})`}
+						></span>
+					</div>
+					<div class="simulator__ticks">
+						<span style="left: 25%">5.000</span>
+						<span style="left: 50%">10.000</span>
+						<span style="left: 100%">20.000</span>
+					</div>
 				</div>
 
 				<p class="simulator__rationale">{simulation.rationale}</p>
 
-				<dl class="simulator__rec">
-					<dt>Servicio recomendado</dt>
-					<dd>{simulation.recommended}</dd>
-				</dl>
+				<div class="simulator__drivers">
+					<h3 class="simulator__drivers-title">Lo que más pesa en tu resultado</h3>
+					<ul class="simulator__drivers-list">
+						{#each simulation.drivers as driver (driver.id)}
+							<li animate:flip={{ duration: reduceMotion ? 0 : 300 }}>
+								<span>{driver.label}</span>
+								<strong>+{fmt(driver.utm)}</strong>
+							</li>
+						{/each}
+					</ul>
+				</div>
 
-				<button
-					type="button"
-					class="btn"
-					onclick={() => chooseServiceForEvaluation(simulation.serviceValue)}
-				>
-					Cotizar Auditoría Técnica y Legal
-				</button>
+				<a class="btn" href="#evaluacion">Solicitar evaluación</a>
+
+				<p class="simulator__disclaimer">
+					Escala orientativa del peso relativo de tus brechas. No es una predicción de multa: la sanción real depende de cada caso y la determina la Agencia de Protección de Datos Personales. Tope legal: 20.000 UTM.
+				</p>
 			</aside>
 		</div>
 	</div>
