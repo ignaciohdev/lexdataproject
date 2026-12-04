@@ -741,8 +741,19 @@
 /* Metodología — 4 pasos */
 .steps {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--gap-columns);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.steps--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.deliverables-head {
+  margin-top: var(--space-2xl);
 }
 
 .step {
@@ -983,7 +994,7 @@
 /* 2 Servicios de Alcance Cerrado */
 .tiers {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--gap-columns);
   align-items: stretch;
 }

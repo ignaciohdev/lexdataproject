@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { asset, resolve } from '$app/paths';
 	import { BRAND_JURISDICTION, BRAND_MOTTO } from '../lib/brand';
+	import { folioFromHash, sha256Hex } from '../lib/hash';
 	import {
 		AlertTriangle,
 		CheckCircle2,
@@ -21,8 +22,9 @@
 
 	type AuditControlKey = 'consent' | 'db' | 'arsopb' | 'legal';
 	type ServiceName =
-		| 'Auditoría Técnica y Legal Completa'
-		| 'Re-auditoría, Sello y Acompañamiento Continuo';
+		| 'Diagnóstico Express'
+		| 'Auditoría Integral de Código y Bases de Datos'
+		| 'Re-auditoría y Sello de Cumplimiento';
 
 	interface AuditControl {
 		id: AuditControlKey;
@@ -132,33 +134,33 @@
 	const comparisonRows = [
 		{
 			dimension: 'Consentimiento del titular',
-			traditional: 'Una Política de Privacidad en PDF sin conexión real con tus formularios.',
+			traditional: 'Leen la política de privacidad publicada en tu web y asumen que el usuario aceptó.',
 			lexcompliance:
-				'Verificación de casillas, finalidades separadas y registro técnico (fecha, hora, versión aceptada y origen) en tu sistema.'
+				'Revisamos en tu código y tu base de datos que exista un registro técnico trazable: fecha, hora, versión aceptada y origen.'
 		},
 		{
 			dimension: 'Derecho de supresión',
-			traditional: 'Un correo de contacto donde nadie sabe cómo borrar al usuario de la plataforma.',
+			traditional: 'Preguntan si existe un correo para pedir el borrado de los datos.',
 			lexcompliance:
-				'Revisión interna para detectar falsos borrados (cuentas solo desactivadas) y definir el flujo real de eliminación o anonimización.'
+				'Probamos que el borrado sea real: detectamos cuentas solo desactivadas y datos que quedan en pedidos, logs, respaldos o terceros.'
 		},
 		{
 			dimension: 'Base de datos y registros',
-			traditional: 'Inventarios teóricos en Excel que no reflejan cómo funciona tu plataforma hoy.',
+			traditional: 'Piden un inventario en Excel con los datos que la propia empresa declara.',
 			lexcompliance:
-				'Inspección directa de la estructura de tus bases de datos (sin copiar información de clientes) para detectar datos expuestos o retenidos sin justificación.'
+				'Inspeccionamos tablas, esquemas y permisos en solo lectura para encontrar datos personales o sensibles expuestos, duplicados o sin plazo de retención.'
 		},
 		{
 			dimension: 'Integraciones y terceros',
-			traditional: 'Contratos genéricos sin saber qué datos salen realmente hacia otras plataformas.',
+			traditional: 'Contratos genéricos, sin saber qué datos salen realmente de tus sistemas.',
 			lexcompliance:
-				'Mapeo real de conexiones externas, herramientas de medición y sistemas de gestión que reciben datos de tus usuarios.'
+				'Mapeamos las conexiones reales (APIs, CRM, píxeles, pasarelas de pago) y qué datos reciben antes de que el usuario consienta.'
 		},
 		{
 			dimension: 'Entregable para tu equipo',
-			traditional: 'Un documento jurídico de 40 páginas que tu área técnica no sabe cómo aplicar.',
+			traditional: 'Un informe jurídico general que tu equipo técnico no sabe cómo aplicar.',
 			lexcompliance:
-				'Informe de riesgo legal + Plan de correcciones priorizado por severidad, listo para que tu equipo técnico lo ejecute.'
+				'Informe técnico-jurídico con evidencia por hallazgo y plan de remediación priorizado por severidad, listo para tu equipo de TI.'
 		}
 	];
 
@@ -196,27 +198,48 @@
 	const methodologySteps = [
 		{
 			number: '01',
-			title: 'Evaluación inicial y confidencialidad (NDA)',
+			title: 'Alcance y confidencialidad (NDA)',
 			detail:
-				'Acordamos alcance, sistemas involucrados y firmamos acuerdo de confidencialidad antes de revisar cualquier antecedente.'
+				'Definimos contigo los sistemas, bases de datos y canales de captura a revisar, y firmamos un acuerdo de confidencialidad antes de acceder a cualquier antecedente.'
 		},
 		{
 			number: '02',
-			title: 'Inspección técnica en solo lectura',
+			title: 'Auditoría técnica de código y bases de datos',
 			detail:
-				'Revisamos código fuente y estructura de bases de datos en solo lectura, sin acceder ni copiar datos reales de tus clientes.'
+				'Ingeniería revisa en solo lectura el código, el esquema de la base de datos, el registro de consentimiento, el borrado real, los permisos y las transferencias a terceros, sin copiar datos reales de tus clientes.'
 		},
 		{
 			number: '03',
-			title: 'Validación jurídica y Matriz RAT',
+			title: 'Dictamen jurídico y plan de remediación',
 			detail:
-				'Contrastamos cada flujo técnico con los artículos 12, 13 y 14 ter de la Ley N° 21.719 para definir bases de licitud.'
+				'Derecho de datos cruza cada hallazgo con la Ley N° 21.719 para determinar la exposición real. Entregamos el informe con semáforo de severidad y el plan de correcciones para tu equipo.'
+		}
+	];
+
+	const deliverables = [
+		{
+			figure: 'Semáforo',
+			title: 'Informe de brechas',
+			detail:
+				'Cada hallazgo con su evidencia técnica y su nivel de severidad: crítico, alto o medio.'
 		},
 		{
-			number: '04',
-			title: 'Informe Ejecutivo y Plan de Correcciones',
+			figure: 'Dictamen',
+			title: 'Calificación jurídica',
 			detail:
-				'Entregamos el mapa de brechas legales y una guía priorizada por severidad para que tu equipo técnico resuelva lo crítico.'
+				'Qué artículo de la Ley N° 21.719 se vería afectado por cada hallazgo y qué exposición implica.'
+		},
+		{
+			figure: 'Plan',
+			title: 'Remediación para tu equipo de TI',
+			detail:
+				'Qué cambiar, en qué tabla o endpoint, y en qué orden, para que tu equipo lo ejecute sin ambigüedades.'
+		},
+		{
+			figure: 'Sesión',
+			title: 'Entrega con tu equipo',
+			detail:
+				'Una reunión para explicar los hallazgos, resolver dudas y acordar prioridades.'
 		}
 	];
 
@@ -282,8 +305,8 @@
 				ratio: 0.38,
 				tone: 'success' as const,
 				penaltyCap: 'Exposición Moderada (hasta 5.000 UTM)',
-				recommended: '01 · Auditoría Técnica y Legal Completa',
-				serviceValue: 'Auditoría Técnica y Legal Completa' as ServiceName,
+				recommended: '01 · Diagnóstico Express',
+				serviceValue: 'Diagnóstico Express' as ServiceName,
 				rationale:
 					'Tu plataforma muestra menor superficie de riesgo, pero conviene validar el registro de consentimientos y la Matriz RAT con tiempo antes de la entrada en vigencia.'
 			};
@@ -298,8 +321,8 @@
 			penaltyCap: isCritical
 				? 'Hasta 20.000 UTM según gravedad'
 				: 'Hasta 10.000 - 20.000 UTM según gravedad',
-			recommended: '01 · Auditoría Técnica y Legal Completa',
-			serviceValue: 'Auditoría Técnica y Legal Completa' as ServiceName,
+			recommended: '02 · Auditoría Integral de Código y Bases de Datos',
+			serviceValue: 'Auditoría Integral de Código y Bases de Datos' as ServiceName,
 			rationale:
 				'Tus sistemas presentan brechas técnicas que un documento legal por sí solo no cubre. Se requiere revisar código, estructura de base de datos y flujos de eliminación antes de las fiscalizaciones.'
 		};
@@ -318,37 +341,55 @@
 	}[] = [
 		{
 			index: '01',
-			title: 'Auditoría Técnica y Legal Completa',
-			selectValue: 'Auditoría Técnica y Legal Completa',
+			title: 'Diagnóstico Express',
+			selectValue: 'Diagnóstico Express',
+			badge: 'Puerta de entrada',
+			subtitle:
+				'Revisión externa de tu sitio o app en funcionamiento, sin acceso a tu código ni a tus datos.',
+			deliverables: [
+				'Formularios y casillas de consentimiento: finalidades separadas y casillas sin premarcar.',
+				'Cookies, rastreadores y llamadas de red a terceros antes de que el usuario consienta.',
+				'Revisión legal de la política de privacidad y de los textos publicados.',
+				'Informe breve con semáforo de severidad y recomendaciones iniciales.'
+			],
+			footnote: 'Alcance cerrado y cotización definida antes de comenzar.',
+			cta: 'Cotizar Diagnóstico',
+			recommended: false
+		},
+		{
+			index: '02',
+			title: 'Auditoría Integral de Código y Bases de Datos',
+			selectValue: 'Auditoría Integral de Código y Bases de Datos',
 			badge: 'Servicio Principal',
 			subtitle:
-				'Diagnóstico integral de alcance cerrado sobre tu plataforma, estructura de datos y respaldo jurídico.',
+				'Verificación técnica y jurídica de cómo tus sistemas capturan, almacenan, protegen y eliminan datos personales.',
 			deliverables: [
-				'Revisión externa de formularios, casillas de consentimiento, cookies/rastreadores y políticas publicadas.',
-				'Auditoría en solo lectura del código fuente y estructura de bases de datos (sin acceder a datos reales).',
-				'Verificación de trazabilidad de consentimiento y flujo real de eliminación (ARSOPB).',
-				'Validación jurídica bajo Art. 12, 13 y construcción o contraste de Matriz RAT.',
-				'Informe Técnico-Legal y Plan de correcciones priorizado por severidad para tu equipo.'
+				'Revisión en solo lectura del código fuente y del esquema de bases de datos (sin acceder a datos reales).',
+				'Verificación de la trazabilidad del consentimiento: fecha, hora, versión aceptada y origen.',
+				'Prueba del flujo de eliminación o anonimización (ARSOPB), incluyendo tablas relacionadas y respaldos.',
+				'Revisión de permisos, accesos, datos sensibles y plazos de conservación.',
+				'Informe técnico-jurídico con evidencia, dictamen jurídico y plan de remediación priorizado.',
+				'Sesión de entrega con tu equipo de TI.'
 			],
-			footnote: null,
+			footnote:
+				'Valor según cantidad de sistemas y bases de datos, y presencia de datos sensibles. Cotización cerrada antes de comenzar.',
 			cta: 'Cotizar Auditoría',
 			recommended: true
 		},
 		{
-			index: '02',
-			title: 'Re-auditoría, Sello y Acompañamiento Continuo',
-			selectValue: 'Re-auditoría, Sello y Acompañamiento Continuo',
+			index: '03',
+			title: 'Re-auditoría y Sello de Cumplimiento',
+			selectValue: 'Re-auditoría y Sello de Cumplimiento',
 			badge: 'Post-auditoría',
 			subtitle:
 				'Verificación de las correcciones aplicadas por tu equipo y respaldo verificable ante terceros.',
 			deliverables: [
-				'Validación técnica de correcciones implementadas tras la auditoría inicial.',
+				'Validación técnica de las correcciones implementadas tras la auditoría.',
 				'Constancia privada de auditoría aprobada para gerencia, directorios y clientes corporativos.',
-				'Sello QR verificable en registro público con vigencia semestral.',
-				'Acompañamiento periódico de cumplimiento (preparación para Modelo de Prevención de Infracciones y futura designación de DPO Externo).'
+				'Sello QR verificable con vigencia semestral.'
 			],
-			footnote: 'Ejecución de correcciones técnicas disponible bajo cotización aparte.',
-			cta: 'Consultar Continuidad',
+			footnote: 'La ejecución de correcciones técnicas se cotiza por separado.',
+			cta: 'Consultar Re-auditoría',
 			recommended: false
 		}
 	];
@@ -371,7 +412,7 @@
 			entity: 'Sociedad Operadora de Servicios Corporativos S.A.',
 			rut: '76.543.210-K',
 			status: 'Vigente',
-			scheme: 'Auditoría Técnica y Legal Completa',
+			scheme: 'Auditoría Integral de Código y Bases de Datos',
 			lastAudit: '2026-11-15',
 			hash: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
 			note: 'Auditoría Técnico-Legal Vigente: estructura de base de datos, registro de consentimiento y flujo ARSOPB validados.'
@@ -403,7 +444,7 @@
 	}
 
 	// Formulario de contacto
-	let selectedService = $state<ServiceName>('Auditoría Técnica y Legal Completa');
+	let selectedService = $state<ServiceName>('Auditoría Integral de Código y Bases de Datos');
 	let contactPerson = $state('');
 	let companySite = $state('');
 	let corporateEmail = $state('');
@@ -427,17 +468,7 @@
 		target?.scrollIntoView({ behavior: 'smooth' });
 	}
 
-	function shortHash(seed: string): string {
-		let h = 2166136261;
-		for (let i = 0; i < seed.length; i++) {
-			h ^= seed.charCodeAt(i);
-			h = Math.imul(h, 16777619);
-		}
-		const hex = (h >>> 0).toString(16).padStart(8, '0');
-		return `${hex}a31f92c80e4d7b615092f3a8d1c7e4b092a5d8e1c3f6094b72e81a3d`;
-	}
-
-	function handleExecutiveSubmit(event: SubmitEvent) {
+	async function handleExecutiveSubmit(event: SubmitEvent) {
 		event.preventDefault();
 		formError = '';
 
@@ -461,7 +492,8 @@
 
 		const now = new Date().toISOString();
 		const seed = `${contactPerson.trim()}|${companySite.trim()}|${corporateEmail.trim()}|${selectedService}|${now}`;
-		const folioNum = (Math.abs(seed.split('').reduce((a, c) => a * 33 + c.charCodeAt(0), 11)) % 900000) + 100000;
+		const hash = await sha256Hex(seed);
+		const folioNum = folioFromHash(hash);
 
 		formReceipt = {
 			folio: `EVAL-${folioNum}`,
@@ -470,7 +502,7 @@
 			service: selectedService,
 			updatesAuthorized: consentUpdates,
 			timestamp: now,
-			sha256: shortHash(seed)
+			sha256: hash
 		};
 	}
 </script>
@@ -491,11 +523,11 @@
 			</span>
 
 			<h1 class="hero__title" id="hero-titulo">
-				Un PDF en tu web no te salva de una multa. Auditamos tus sistemas y bases de datos.
+				Una política de privacidad no basta. Verificamos en tu código y en tu base de datos que cumples la ley.
 			</h1>
 
 			<p class="hero__lede">
-				Verificamos a nivel técnico y jurídico cómo tu plataforma captura, almacena, protege y elimina datos personales. Te entregamos un informe de brechas con respaldo legal y la guía exacta de correcciones para tu equipo antes de las fiscalizaciones.
+				Auditamos en solo lectura el código y el esquema de tus bases de datos para comprobar cómo capturas, almacenas, proteges y eliminas datos personales. Recibes un informe de brechas con respaldo jurídico y el plan exacto de correcciones para tu equipo, antes de las fiscalizaciones.
 			</p>
 
 			<div class="hero__actions">
@@ -512,7 +544,7 @@
 		<aside class="dossier" aria-label="Reporte de auditoría técnico-legal">
 			<div class="dossier__head">
 				<h2 class="dossier__title">Reporte de auditoría técnico-legal</h2>
-				<span class="dossier__folio">FOLIO LEX-2026-084</span>
+				<span class="dossier__folio">EJEMPLO ILUSTRATIVO</span>
 			</div>
 
 			<div class="dossier__list" role="tablist" aria-label="Áreas verificadas en la auditoría LexCompliance">
@@ -604,9 +636,9 @@
 <section class="section section--slate" aria-labelledby="titulo-comparativa">
 	<div class="container">
 		<div class="section__head">
-			<h2 class="section__title" id="titulo-comparativa">De políticas archivadas a cumplimiento verificable en tu sistema</h2>
+			<h2 class="section__title" id="titulo-comparativa">Papel vs. código: lo que revisa una auditoría tradicional y lo que revisamos nosotros</h2>
 			<p class="section__lede">
-				Diferencia práctica entre redactar documentos aislados y auditar cómo operan realmente tus plataformas y bases de datos.
+				Una política de privacidad dice lo que tu empresa promete. Tu código y tu base de datos muestran lo que realmente ocurre.
 			</p>
 		</div>
 
@@ -615,21 +647,21 @@
 				<thead>
 					<tr>
 						<th scope="col">Dimensión</th>
-						<th scope="col">Asesoría Documental Tradicional</th>
-						<th scope="col">Auditoría Técnica-Legal LexCompliance</th>
+						<th scope="col">Auditoría legal tradicional (papel)</th>
+						<th scope="col">LexCompliance (código y base de datos)</th>
 					</tr>
 				</thead>
 				<tbody>
 					{#each comparisonRows as row}
 						<tr>
 							<th scope="row">{row.dimension}</th>
-							<td class="compare-table__legacy" data-label="Asesoría Documental Tradicional">
+							<td class="compare-table__legacy" data-label="Auditoría legal tradicional (papel)">
 								<span class="compare-cell">
 									<X size={16} strokeWidth={1.5} aria-hidden="true" />
 									<span>{row.traditional}</span>
 								</span>
 							</td>
-							<td class="compare-table__lexdata" data-label="Auditoría Técnica-Legal LexCompliance">
+							<td class="compare-table__lexdata" data-label="LexCompliance (código y base de datos)">
 								<span class="compare-cell">
 									<CheckCircle2 size={16} strokeWidth={1.5} aria-hidden="true" />
 									<span>{row.lexcompliance}</span>
@@ -697,9 +729,9 @@
 <section class="section section--slate" id="metodologia" aria-labelledby="titulo-metodologia">
 	<div class="container">
 		<div class="section__head">
-			<h2 class="section__title" id="titulo-metodologia">Metodología en cuatro etapas</h2>
+			<h2 class="section__title" id="titulo-metodologia">Metodología en tres etapas</h2>
 			<p class="section__lede">
-				Un proceso acotado, seguro y trazable para entregar claridad jurídica y técnica a tu directorio y equipo de desarrollo.
+				Un proceso acotado, confidencial y trazable, con tres roles claros: alcance, auditoría técnica y dictamen jurídico.
 			</p>
 		</div>
 
@@ -712,6 +744,23 @@
 				</li>
 			{/each}
 		</ol>
+
+		<div class="section__head section__head--compact deliverables-head">
+			<h3 class="section__title" id="titulo-entregables">Qué recibes al terminar</h3>
+			<p class="section__lede">
+				Cuatro entregables concretos, pensados para que tu gerencia decida y tu equipo técnico ejecute.
+			</p>
+		</div>
+
+		<ul class="steps steps--four" aria-labelledby="titulo-entregables">
+			{#each deliverables as item}
+				<li class="step">
+					<span class="step__num">{item.figure}</span>
+					<h4 class="step__title">{item.title}</h4>
+					<p class="step__detail">{item.detail}</p>
+				</li>
+			{/each}
+		</ul>
 	</div>
 </section>
 
@@ -1021,7 +1070,7 @@
 				</form>
 
 				<div class="verifier__demos">
-					<span class="verifier__demos-label">Prueba rápida con folios demo:</span>
+					<span class="verifier__demos-label">Folios de demostración (el registro real se publicará con los primeros sellos emitidos):</span>
 					<div class="verifier__demos-row">
 						<button
 							type="button"
@@ -1172,9 +1221,12 @@
 						<div class="field">
 							<label class="field__label" for="eval-service">Servicio de interés</label>
 							<select class="field__input" id="eval-service" name="service" bind:value={selectedService}>
-								<option value="Auditoría Técnica y Legal Completa">Auditoría Técnica y Legal Completa</option>
-								<option value="Re-auditoría, Sello y Acompañamiento Continuo">
-									Re-auditoría, Sello y Acompañamiento Continuo
+								<option value="Diagnóstico Express">Diagnóstico Express</option>
+								<option value="Auditoría Integral de Código y Bases de Datos">
+									Auditoría Integral de Código y Bases de Datos
+								</option>
+								<option value="Re-auditoría y Sello de Cumplimiento">
+									Re-auditoría y Sello de Cumplimiento
 								</option>
 							</select>
 						</div>
