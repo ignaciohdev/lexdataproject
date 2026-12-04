@@ -2106,3 +2106,28 @@ dd.mono-value {
     margin-bottom: var(--space-3xs);
   }
 }
+
+/* Revelado elegante de textos al hacer scroll (ver src/lib/reveal.ts) */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 1.1rem, 0);
+  filter: blur(2px);
+  transition:
+    opacity 700ms var(--ease-out) var(--reveal-delay, 0ms),
+    transform 900ms var(--ease-out) var(--reveal-delay, 0ms),
+    filter 700ms var(--ease-out) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; filter: none; transition: none; }
+}
+
+.reveal[data-reveal-box] { filter: none; transform: translate3d(0, 1.5rem, 0); }
+.reveal[data-reveal-box].is-visible { transform: none; }
