@@ -1154,10 +1154,10 @@
   color: var(--color-navy-ink);
 }
 
-/* 2 Servicios de Alcance Cerrado */
+/* 2 Servicios de Alcance Cerrado — grid asimétrico 1.35fr / 1fr */
 .tiers {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: var(--gap-columns);
   align-items: stretch;
 }
@@ -1174,6 +1174,10 @@
 
 .tier--recommended {
   box-shadow: var(--shadow-navy);
+}
+
+.tier--optional {
+  background: color-mix(in oklch, var(--color-paper) 78%, var(--color-paper-2));
 }
 
 .tier__footnote {
@@ -1211,6 +1215,11 @@
   font-weight: 600;
   color: var(--color-accent);
   white-space: nowrap;
+}
+
+.tier__tag--optional {
+  background: var(--color-paper-2);
+  color: var(--color-ink-2);
 }
 
 .tier__sub {

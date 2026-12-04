@@ -26,8 +26,7 @@
 
 	type AuditControlKey = 'consent' | 'db' | 'arsopb' | 'legal';
 	type ServiceName =
-		| 'Diagnóstico Express'
-		| 'Auditoría Integral de Código y Bases de Datos'
+		| 'Auditoría Técnica y Legal Completa'
 		| 'Re-auditoría y Sello de Cumplimiento';
 
 	interface AuditControl {
@@ -446,63 +445,48 @@
 		index: string;
 		title: string;
 		selectValue: ServiceName;
-		badge: string | null;
+		badge: string;
 		subtitle: string;
 		deliverables: string[];
-		footnote: string | null;
+		footnote: string;
 		cta: string;
 		recommended: boolean;
 	}[] = [
 		{
 			index: '01',
-			title: 'Diagnóstico Express',
-			selectValue: 'Diagnóstico Express',
-			badge: 'Puerta de entrada',
-			subtitle:
-				'Revisión externa de tu sitio o app en funcionamiento, sin acceso a tu código ni a tus datos.',
-			deliverables: [
-				'Formularios y casillas de consentimiento: finalidades separadas y casillas sin premarcar.',
-				'Cookies, rastreadores y llamadas de red a terceros antes de que el usuario consienta.',
-				'Revisión legal de la política de privacidad y de los textos publicados.',
-				'Informe breve con semáforo de severidad y recomendaciones iniciales.'
-			],
-			footnote: 'Alcance cerrado y cotización definida antes de comenzar.',
-			cta: 'Cotizar Diagnóstico',
-			recommended: false
-		},
-		{
-			index: '02',
-			title: 'Auditoría Integral de Código y Bases de Datos',
-			selectValue: 'Auditoría Integral de Código y Bases de Datos',
+			title: 'Auditoría Técnica y Legal Completa',
+			selectValue: 'Auditoría Técnica y Legal Completa',
 			badge: 'Servicio Principal',
 			subtitle:
-				'Verificación técnica y jurídica de cómo tus sistemas capturan, almacenan, protegen y eliminan datos personales.',
+				'Verificación integral —externa e interna— de cómo tus sistemas capturan, almacenan, protegen y eliminan datos personales bajo la Ley N° 21.719.',
 			deliverables: [
-				'Revisión en solo lectura del código fuente y del esquema de bases de datos (sin acceder a datos reales).',
-				'Verificación de la trazabilidad del consentimiento: fecha, hora, versión aceptada y origen.',
-				'Prueba del flujo de eliminación o anonimización (ARSOPB), incluyendo tablas relacionadas y respaldos.',
-				'Revisión de permisos, accesos, datos sensibles y plazos de conservación.',
-				'Informe técnico-jurídico con evidencia, dictamen jurídico y plan de remediación priorizado.',
-				'Sesión de entrega con tu equipo de TI.'
+				'Revisión externa de formularios, casillas de consentimiento (finalidades separadas y sin premarcar), cookies, rastreadores y llamadas a terceros antes del consentimiento.',
+				'Revisión en solo lectura de la arquitectura, flujos de datos y estructura de almacenamiento (sin acceder a datos reales de tus clientes).',
+				'Verificación de la trazabilidad del consentimiento: fecha, hora, versión aceptada y origen de cada autorización.',
+				'Revisión del flujo de eliminación o anonimización (ARSOPB), incluyendo tablas relacionadas y políticas de respaldo.',
+				'Evaluación de permisos, accesos, tratamiento de datos sensibles y plazos de conservación.',
+				'Revisión legal de políticas y textos publicados, entrega de informe técnico-jurídico con semáforo de severidad, calificación legal, plan de remediación priorizado y sesión de entrega con tu equipo.'
 			],
 			footnote:
-				'Valor según cantidad de sistemas y bases de datos, y presencia de datos sensibles. Cotización cerrada antes de comenzar.',
-			cta: 'Cotizar Auditoría',
+				'Valor según cantidad de sistemas, volumen de información y presencia de datos sensibles. Cotización cerrada antes de comenzar.',
+			cta: 'Cotizar Auditoría Completa',
 			recommended: true
 		},
 		{
-			index: '03',
+			index: '02',
 			title: 'Re-auditoría y Sello de Cumplimiento',
 			selectValue: 'Re-auditoría y Sello de Cumplimiento',
-			badge: 'Post-auditoría',
+			badge: 'Opcional · Post-auditoría',
 			subtitle:
-				'Verificación de las correcciones aplicadas por tu equipo y respaldo verificable ante terceros.',
+				'Validación de las correcciones aplicadas por tu equipo y respaldo verificable ante terceros.',
 			deliverables: [
-				'Validación técnica de las correcciones implementadas tras la auditoría.',
+				'Validación técnica de las correcciones implementadas tras la auditoría principal.',
+				'Verificación final de consistencia entre textos legales y el sistema en producción.',
 				'Constancia privada de auditoría aprobada para gerencia, directorios y clientes corporativos.',
 				'Sello QR verificable con vigencia semestral.'
 			],
-			footnote: 'La ejecución de correcciones técnicas se cotiza por separado.',
+			footnote:
+				'Disponible una vez finalizada la auditoría principal. La ejecución de correcciones técnicas se cotiza por separado.',
 			cta: 'Consultar Re-auditoría',
 			recommended: false
 		}
@@ -526,7 +510,7 @@
 			entity: 'Sociedad Operadora de Servicios Corporativos S.A.',
 			rut: '76.543.210-K',
 			status: 'Vigente',
-			scheme: 'Auditoría Integral de Código y Bases de Datos',
+			scheme: 'Auditoría Técnica y Legal Completa',
 			lastAudit: '2026-11-15',
 			hash: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
 			note: 'Auditoría Técnico-Legal Vigente: estructura de base de datos, registro de consentimiento y flujo ARSOPB validados.'
@@ -536,7 +520,7 @@
 			entity: 'Comercializadora Industrial del Pacífico Ltda.',
 			rut: '77.998.877-6',
 			status: 'Suspendido por Mora',
-			scheme: 'Re-auditoría y Sello Semestral',
+			scheme: 'Re-auditoría y Sello de Cumplimiento',
 			lastAudit: '2026-09-02',
 			hash: '4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a',
 			note: 'Vigencia registral suspendida temporalmente por falta de re-auditoría semestral o mora administrativa.'
@@ -558,7 +542,7 @@
 	}
 
 	// Formulario de contacto
-	let selectedService = $state<ServiceName>('Auditoría Integral de Código y Bases de Datos');
+	let selectedService = $state<ServiceName>('Auditoría Técnica y Legal Completa');
 	let contactPerson = $state('');
 	let companySite = $state('');
 	let corporateEmail = $state('');
@@ -1002,7 +986,13 @@
 					</div>
 				{/if}
 
-				<a class="btn" href="#evaluacion">Solicitar evaluación</a>
+				<button
+					type="button"
+					class="btn"
+					onclick={() => chooseServiceForEvaluation('Auditoría Técnica y Legal Completa')}
+				>
+					Solicitar evaluación
+				</button>
 
 				<p class="simulator__disclaimer">
 					Basado en el texto de la Ley N° 21.719 (arts. 34 bis, 34 ter, 34 quáter, 35 y 37). Los topes son máximos por infracción, no montos esperados. Si varias brechas nacen de una misma conducta, se aplica una sola multa, la de la infracción más grave; solo las conductas independientes acumulan sanciones. La Agencia fija el monto real según la gravedad, el perjuicio, el número de titulares afectados, los datos sensibles y la capacidad económica. Es una orientación, no asesoría legal ni una predicción de multa.
@@ -1023,12 +1013,16 @@
 
 		<div class="tiers">
 			{#each services as service}
-				<article class="tier" class:tier--recommended={service.recommended}>
+				<article
+					class="tier"
+					class:tier--recommended={service.recommended}
+					class:tier--optional={!service.recommended}
+				>
 					<div class="tier__head">
 						<span class="tier__index">{service.index}</span>
-						{#if service.badge}
-							<span class="tier__tag">{service.badge}</span>
-						{/if}
+						<span class="tier__tag" class:tier__tag--optional={!service.recommended}>
+							{service.badge}
+						</span>
 					</div>
 					<h3 class="tier__title">{service.index} · {service.title}</h3>
 					<p class="tier__sub">{service.subtitle}</p>
@@ -1037,11 +1031,7 @@
 							<li>{line}</li>
 						{/each}
 					</ol>
-					{#if service.footnote}
-						<p class="tier__footnote">{service.footnote}</p>
-					{:else}
-						<p class="tier__footnote">Entrega de informe ejecutivo y guía técnica priorizada por severidad.</p>
-					{/if}
+					<p class="tier__footnote">{service.footnote}</p>
 					<div class="tier__action">
 						<button
 							type="button"
@@ -1310,9 +1300,8 @@
 						<div class="field">
 							<label class="field__label" for="eval-service">Servicio de interés</label>
 							<select class="field__input" id="eval-service" name="service" bind:value={selectedService}>
-								<option value="Diagnóstico Express">Diagnóstico Express</option>
-								<option value="Auditoría Integral de Código y Bases de Datos">
-									Auditoría Integral de Código y Bases de Datos
+								<option value="Auditoría Técnica y Legal Completa">
+									Auditoría Técnica y Legal Completa
 								</option>
 								<option value="Re-auditoría y Sello de Cumplimiento">
 									Re-auditoría y Sello de Cumplimiento
