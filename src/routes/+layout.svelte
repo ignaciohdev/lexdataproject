@@ -12,10 +12,21 @@
 	} from '../lib/brand';
 	import { Menu, ShieldCheck, X } from 'lucide-svelte';
 	import type { LayoutProps } from './$types';
+	import { onMount } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
+	import { initReveal } from '../lib/reveal';
 
 	let { children }: LayoutProps = $props();
 
 	let menuOpen = $state(false);
+
+	let cleanupReveal: (() => void) | undefined;
+	function setupReveal() {
+		cleanupReveal?.();
+		requestAnimationFrame(() => (cleanupReveal = initReveal()));
+	}
+	onMount(() => () => cleanupReveal?.());
+	afterNavigate(setupReveal);
 
 	const homeUrl = resolve('/');
 	const navItems = [
