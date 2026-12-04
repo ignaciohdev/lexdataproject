@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { folioFromHash, sha256Hex } from '../../lib/hash';
 	import { BRAND_ARSOPB_EMAIL, BRAND_NAME } from '../../lib/brand';
 	import { ArrowLeft, CheckCircle2, Clock, FileCheck2, ShieldAlert } from 'lucide-svelte';
 
@@ -37,17 +38,7 @@
 		sha256: string;
 	} | null>(null);
 
-	function buildHash(seed: string): string {
-		let h = 2166136261;
-		for (let i = 0; i < seed.length; i++) {
-			h ^= seed.charCodeAt(i);
-			h = Math.imul(h, 16777619);
-		}
-		const part = (h >>> 0).toString(16).padStart(8, '0');
-		return `${part}7c4e91a20b5d3f81c6a04e29d18f7b3a90c4e21d8b5a63f092c1e4a7`;
-	}
-
-	function handleSubmit(event: SubmitEvent) {
+	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
 		errorText = '';
 
@@ -74,14 +65,15 @@
 
 		const now = new Date().toISOString();
 		const seed = `${selectedRight}|${rut.trim()}|${email.trim()}|${now}`;
-		const folioNum = (Math.abs(seed.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7)) % 900000) + 100000;
+		const hash = await sha256Hex(seed);
+		const folioNum = folioFromHash(hash);
 
 		receipt = {
 			folio: `ARSOPB-${folioNum}`,
 			right: selectedRight,
 			blockingApplied: requestBlocking || selectedRight === 'Bloqueo',
 			timestamp: now,
-			sha256: buildHash(seed)
+			sha256: hash
 		};
 	}
 </script>

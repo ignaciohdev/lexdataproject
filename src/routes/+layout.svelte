@@ -1,4 +1,11 @@
 <script lang="ts">
+	import '@fontsource/newsreader/latin-600.css';
+	import '@fontsource/newsreader/latin-ext-600.css';
+	import '@fontsource/plus-jakarta-sans/latin-400.css';
+	import '@fontsource/plus-jakarta-sans/latin-ext-400.css';
+	import '@fontsource/plus-jakarta-sans/latin-600.css';
+	import '@fontsource/plus-jakarta-sans/latin-ext-600.css';
+	import '@fontsource/jetbrains-mono/latin-400.css';
 	import '../app.css';
 	import { asset, resolve } from '$app/paths';
 	import {

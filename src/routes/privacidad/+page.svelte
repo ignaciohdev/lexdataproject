@@ -38,6 +38,7 @@
 					<li><a href="#priv-seguridad">Registro y seguridad</a></li>
 					<li><a href="#priv-conservacion">Conservación</a></li>
 					<li><a href="#priv-arsopb">Derechos ARSOPB</a></li>
+					<li><a href="#priv-terceros">Terceros y reclamos</a></li>
 				</ol>
 				<dl class="privacy-rail__meta">
 					<div>
@@ -107,6 +108,16 @@
 				<h2>5. Ejercicio de derechos ARSOPB</h2>
 				<p>
 					Los titulares pueden ejercer los derechos de Acceso, Rectificación, Supresión, Oposición, Portabilidad y Bloqueo temporal de hasta 2 días hábiles mediante el portal público habilitado o escribiendo a <span class="mono-inline">{BRAND_ARSOPB_EMAIL}</span>.
+				</p>
+			</article>
+
+			<article class="legal-article" id="priv-terceros">
+				<h2>6. Terceros, cookies y derecho a reclamar</h2>
+				<p>
+					Este sitio no utiliza cookies de analítica ni de publicidad, y las tipografías se sirven desde el propio sitio, sin solicitudes a proveedores externos de fuentes. El sitio se aloja en GitHub Pages (GitHub, Inc., Estados Unidos), proveedor que puede registrar datos técnicos de conexión, como la dirección IP, al entregar las páginas.
+				</p>
+				<p>
+					Si estimas que el tratamiento de tus datos no se ajusta a la Ley N° 21.719, puedes presentar un reclamo ante la Agencia de Protección de Datos Personales.
 				</p>
 			</article>
 		</div>

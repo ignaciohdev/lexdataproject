@@ -1,6 +1,11 @@
 <script lang="ts">
 	import { asset, resolve } from '$app/paths';
+	import { untrack } from 'svelte';
+	import { flip } from 'svelte/animate';
+	import { cubicOut } from 'svelte/easing';
+	import { Tween } from 'svelte/motion';
 	import { BRAND_JURISDICTION, BRAND_MOTTO } from '../lib/brand';
+	import { folioFromHash, sha256Hex } from '../lib/hash';
 	import {
 		AlertTriangle,
 		CheckCircle2,
@@ -20,9 +25,6 @@
 	} from 'lucide-svelte';
 
 	type AuditControlKey = 'consent' | 'db' | 'arsopb' | 'legal';
-	type ServiceName =
-		| 'Auditoría Técnica y Legal Completa'
-		| 'Re-auditoría, Sello y Acompañamiento Continuo';
 
 	interface AuditControl {
 		id: AuditControlKey;
@@ -113,13 +115,13 @@
 			figure: '20.000 UTM',
 			title: 'Tope por infracción gravísima',
 			detail:
-				'Sanción máxima por tratar datos sin base legal o sin consentimiento acreditable, triplicable en caso de reincidencia.'
+				'Sanción máxima para infracciones gravísimas, como el tratamiento fraudulento o el uso malicioso de datos. Tratar datos sin consentimiento o sin base legal es grave: hasta 10.000 UTM. La reincidencia puede triplicar la multa.'
 		},
 		{
 			figure: '2 Días Hábiles',
-			title: 'Bloqueo temporal ARSOPB',
+			title: 'Respuesta a bloqueo temporal',
 			detail:
-				'Si un titular exige suspender o suprimir sus datos, tu sistema debe ejecutarlo de verdad, no solo ocultarlos de la pantalla.'
+				'Ante una solicitud fundada de bloqueo temporal, debes responder en 2 días hábiles y no tratar esos datos mientras se resuelve. Tu sistema debe poder hacerlo de verdad, no solo ocultarlos de la pantalla (art. 11).'
 		},
 		{
 			figure: 'Sin Dilaciones',
@@ -132,33 +134,33 @@
 	const comparisonRows = [
 		{
 			dimension: 'Consentimiento del titular',
-			traditional: 'Una Política de Privacidad en PDF sin conexión real con tus formularios.',
+			traditional: 'Leen la política de privacidad publicada en tu web y asumen que el usuario aceptó.',
 			lexcompliance:
-				'Verificación de casillas, finalidades separadas y registro técnico (fecha, hora, versión aceptada y origen) en tu sistema.'
+				'Revisamos en tu código y tu base de datos que exista un registro técnico trazable: fecha, hora, versión aceptada y origen.'
 		},
 		{
 			dimension: 'Derecho de supresión',
-			traditional: 'Un correo de contacto donde nadie sabe cómo borrar al usuario de la plataforma.',
+			traditional: 'Preguntan si existe un correo para pedir el borrado de los datos.',
 			lexcompliance:
-				'Revisión interna para detectar falsos borrados (cuentas solo desactivadas) y definir el flujo real de eliminación o anonimización.'
+				'Probamos que el borrado sea real: detectamos cuentas solo desactivadas y datos que quedan en pedidos, logs, respaldos o terceros.'
 		},
 		{
 			dimension: 'Base de datos y registros',
-			traditional: 'Inventarios teóricos en Excel que no reflejan cómo funciona tu plataforma hoy.',
+			traditional: 'Piden un inventario en Excel con los datos que la propia empresa declara.',
 			lexcompliance:
-				'Inspección directa de la estructura de tus bases de datos (sin copiar información de clientes) para detectar datos expuestos o retenidos sin justificación.'
+				'Inspeccionamos tablas, esquemas y permisos en solo lectura para encontrar datos personales o sensibles expuestos, duplicados o sin plazo de retención.'
 		},
 		{
 			dimension: 'Integraciones y terceros',
-			traditional: 'Contratos genéricos sin saber qué datos salen realmente hacia otras plataformas.',
+			traditional: 'Contratos genéricos, sin saber qué datos salen realmente de tus sistemas.',
 			lexcompliance:
-				'Mapeo real de conexiones externas, herramientas de medición y sistemas de gestión que reciben datos de tus usuarios.'
+				'Mapeamos las conexiones reales (APIs, CRM, píxeles, pasarelas de pago) y qué datos reciben antes de que el usuario consienta.'
 		},
 		{
 			dimension: 'Entregable para tu equipo',
-			traditional: 'Un documento jurídico de 40 páginas que tu área técnica no sabe cómo aplicar.',
+			traditional: 'Un informe jurídico general que tu equipo técnico no sabe cómo aplicar.',
 			lexcompliance:
-				'Informe de riesgo legal + Plan de correcciones priorizado por severidad, listo para que tu equipo técnico lo ejecute.'
+				'Informe técnico-jurídico con evidencia por hallazgo y plan de remediación priorizado por severidad, listo para tu equipo de TI.'
 		}
 	];
 
@@ -196,27 +198,48 @@
 	const methodologySteps = [
 		{
 			number: '01',
-			title: 'Evaluación inicial y confidencialidad (NDA)',
+			title: 'Alcance y confidencialidad (NDA)',
 			detail:
-				'Acordamos alcance, sistemas involucrados y firmamos acuerdo de confidencialidad antes de revisar cualquier antecedente.'
+				'Definimos contigo los sistemas, bases de datos y canales de captura a revisar, y firmamos un acuerdo de confidencialidad antes de acceder a cualquier antecedente.'
 		},
 		{
 			number: '02',
-			title: 'Inspección técnica en solo lectura',
+			title: 'Auditoría técnica de código y bases de datos',
 			detail:
-				'Revisamos código fuente y estructura de bases de datos en solo lectura, sin acceder ni copiar datos reales de tus clientes.'
+				'Ingeniería revisa en solo lectura el código, el esquema de la base de datos, el registro de consentimiento, el borrado real, los permisos y las transferencias a terceros, sin copiar datos reales de tus clientes.'
 		},
 		{
 			number: '03',
-			title: 'Validación jurídica y Matriz RAT',
+			title: 'Dictamen jurídico y plan de remediación',
 			detail:
-				'Contrastamos cada flujo técnico con los artículos 12, 13 y 14 ter de la Ley N° 21.719 para definir bases de licitud.'
+				'Derecho de datos cruza cada hallazgo con la Ley N° 21.719 para determinar la exposición real. Entregamos el informe con semáforo de severidad y el plan de correcciones para tu equipo.'
+		}
+	];
+
+	const deliverables = [
+		{
+			figure: 'Semáforo',
+			title: 'Informe de brechas',
+			detail:
+				'Cada hallazgo con su evidencia técnica y su nivel de severidad: crítico, alto o medio.'
 		},
 		{
-			number: '04',
-			title: 'Informe Ejecutivo y Plan de Correcciones',
+			figure: 'Dictamen',
+			title: 'Calificación jurídica',
 			detail:
-				'Entregamos el mapa de brechas legales y una guía priorizada por severidad para que tu equipo técnico resuelva lo crítico.'
+				'Qué artículo de la Ley N° 21.719 se vería afectado por cada hallazgo y qué exposición implica.'
+		},
+		{
+			figure: 'Plan',
+			title: 'Remediación para tu equipo de TI',
+			detail:
+				'Qué cambiar, en qué tabla o endpoint, y en qué orden, para que tu equipo lo ejecute sin ambigüedades.'
+		},
+		{
+			figure: 'Sesión',
+			title: 'Entrega con tu equipo',
+			detail:
+				'Una reunión para explicar los hallazgos, resolver dudas y acordar prioridades.'
 		}
 	];
 
@@ -243,112 +266,222 @@
 		}
 	];
 
-	// Simulador de Riesgo Técnico-Legal (Svelte 5 Runes)
-	type PlatformKind = 'web' | 'store' | 'sensitive';
-	type DocKind = 'none' | 'policies' | 'partial';
+	// Simulador de exposición (Svelte 5 Runes)
+	// Base legal: Ley N° 21.719, arts. 34 bis (leves, hasta 5.000 UTM), 34 ter (graves, hasta 10.000 UTM),
+	// 34 quáter (gravísimas, hasta 20.000 UTM), 35 (sanciones) y 37 (las conductas independientes acumulan
+	// sanciones; una misma conducta con varias infracciones recibe una sola multa, la más grave).
+	// Cada brecha marcada se asocia a la categoría de infracción en que podría calificar.
+	// Opción A: el número principal muestra el tope legal POR INFRACCIÓN de la categoría más alta
+	// alcanzada (0, 5.000 o 10.000 UTM, art. 35), y como dato secundario contextualizado se informa
+	// la cantidad de brechas y la suma teórica si la Agencia las trata como conductas independientes (art. 37).
+	// Las gravísimas exigen fraude, malicia o dolo y no se asignan automáticamente.
+	type Severity = 'leve' | 'grave';
 
-	let simPlatform = $state<PlatformKind>('store');
-	let simDocs = $state<DocKind>('policies');
-	let simTech = $state({
-		noConsentVersion: true,
-		fakeDelete: false,
-		sensitiveFields: false,
-		unmappedThirdParties: false
-	});
+	const SEVERITY: Record<Severity, { label: string; cap: number }> = {
+		leve: { label: 'Leve', cap: 5000 },
+		grave: { label: 'Grave', cap: 10000 }
+	};
+
+	interface SimItem {
+		id: string;
+		short: string;
+		label: string;
+		duty: string;
+		infraction: string;
+		severity: Severity;
+	}
+
+	const simGroups: { title: string; items: SimItem[] }[] = [
+		{
+			title: 'Consentimiento y datos',
+			items: [
+				{
+					id: 'consent',
+					short: 'Consentimiento no acreditable',
+					label: 'No puedo demostrar cuándo, cómo y bajo qué versión de la política aceptó cada usuario',
+					duty: 'Art. 12 (carga de la prueba)',
+					infraction: 'Art. 34 ter a)',
+					severity: 'grave'
+				},
+				{
+					id: 'sensitive',
+					short: 'Datos sensibles sin consentimiento expreso',
+					label:
+						'Trato datos sensibles (salud, biométricos, financieros) sin consentimiento expreso y separado',
+					duty: 'Art. 16',
+					infraction: 'Art. 34 ter a)',
+					severity: 'grave'
+				},
+				{
+					id: 'retention',
+					short: 'Datos innecesarios o sin plazo de conservación',
+					label: 'Guardo datos que ya no necesito, sin un plazo de conservación definido',
+					duty: 'Art. 3° c) y 14 quáter',
+					infraction: 'Art. 34 ter c)',
+					severity: 'grave'
+				}
+			]
+		},
+		{
+			title: 'Derechos de los titulares',
+			items: [
+				{
+					id: 'fakeDelete',
+					short: 'Borrado aparente (solo desactivar cuenta)',
+					label:
+						'Al eliminar un usuario solo desactivo su cuenta; sus datos siguen en otras tablas o respaldos',
+					duty: 'Art. 7° (supresión)',
+					infraction: 'Art. 34 ter e)',
+					severity: 'grave'
+				},
+				{
+					id: 'channel',
+					short: 'Sin canal operativo de derechos',
+					label:
+						'No tengo un canal operativo para recibir y responder solicitudes de los titulares en plazo',
+					duty: 'Art. 11 (30 días corridos; bloqueo en 2 días hábiles)',
+					infraction: 'Art. 34 bis b) y c)',
+					severity: 'leve'
+				}
+			]
+		},
+		{
+			title: 'Seguridad y terceros',
+			items: [
+				{
+					id: 'security',
+					short: 'Medidas de seguridad insuficientes',
+					label: 'Los datos personales no están cifrados ni tienen control de acceso por roles',
+					duty: 'Art. 14 quinquies',
+					infraction: 'Art. 34 ter j)',
+					severity: 'grave'
+				},
+				{
+					id: 'thirdParties',
+					short: 'Terceros o extranjero sin contrato ni inventario',
+					label:
+						'Comparto datos con terceros o servidores en el extranjero (CRM, nube, publicidad) sin contrato ni inventario',
+					duty: 'Arts. 15 bis y 27',
+					infraction: 'Art. 34 ter b) y m)',
+					severity: 'grave'
+				},
+				{
+					id: 'breach',
+					short: 'Sin protocolo de reporte de vulneraciones',
+					label: 'No tengo un protocolo para reportar a la Agencia las vulneraciones de seguridad',
+					duty: 'Art. 14 sexies',
+					infraction: 'Art. 34 ter k)',
+					severity: 'grave'
+				}
+			]
+		},
+		{
+			title: 'Transparencia',
+			items: [
+				{
+					id: 'policy',
+					short: 'Política de privacidad incompleta',
+					label: 'Mi política de privacidad no incluye todo lo que exige la ley',
+					duty: 'Art. 14 ter',
+					infraction: 'Art. 34 bis a)',
+					severity: 'leve'
+				}
+			]
+		}
+	];
+
+	const simItems = simGroups.flatMap((group) => group.items);
+	const SIM_MAX_ACCUM = simItems.reduce((sum, item) => sum + SEVERITY[item.severity].cap, 0);
+	const utmFormat = new Intl.NumberFormat('es-CL');
+	const fmt = (value: number) => utmFormat.format(Math.round(value));
+
+	let simChecked = $state<Record<string, boolean>>({ consent: true, policy: true });
 
 	const simulation = $derived.by(() => {
-		let score = 0;
-		if (simPlatform === 'web') score += 1;
-		else if (simPlatform === 'store') score += 2;
-		else score += 3;
+		const active = simItems
+			.filter((item) => simChecked[item.id])
+			.sort((a, b) => SEVERITY[b.severity].cap - SEVERITY[a.severity].cap);
+		const graves = active.filter((item) => item.severity === 'grave').length;
+		const leves = active.length - graves;
+		const rank = graves > 0 ? 2 : leves > 0 ? 1 : 0;
+		const cap = rank === 2 ? 10000 : rank === 1 ? 5000 : 0;
+		const accumTotal = active.reduce((sum, item) => sum + SEVERITY[item.severity].cap, 0);
 
-		if (simTech.noConsentVersion) score += 2;
-		if (simTech.fakeDelete) score += 2;
-		if (simTech.sensitiveFields) score += 2;
-		if (simTech.unmappedThirdParties) score += 2;
+		const tone =
+			rank === 2
+				? { level: 'Grave', color: 'var(--color-alert)', ink: 'var(--color-navy-ink)', alert: true }
+				: rank === 1
+					? { level: 'Leve', color: 'oklch(78% 0.15 78)', ink: 'var(--color-navy)', alert: true }
+					: { level: 'Sin brechas', color: 'var(--color-success)', ink: 'var(--color-navy-ink)', alert: false };
 
-		if (simDocs === 'none') score += 3;
-		else if (simDocs === 'policies') score += 2;
-		else score += 1;
+		const rationale =
+			rank === 2
+				? 'Al menos una de las brechas marcadas podría calificar como infracción grave (hasta 10.000 UTM cada una). Verificarlas en el código y en la base de datos es lo que permite corregirlas antes de la entrada en vigencia.'
+				: rank === 1
+					? 'Las brechas marcadas podrían calificar como infracciones leves (amonestación escrita o multa de hasta 5.000 UTM). Son las más simples de corregir.'
+					: 'Marca lo que aplica a tu empresa para ver qué categoría de infracción podría configurarse y cuál es su tope legal por infracción.';
 
-		const isHigh = score >= 5;
-		const isCritical = simPlatform === 'sensitive' || simTech.sensitiveFields || score >= 9;
-
-		if (!isHigh) {
-			return {
-				score,
-				level: 'Moderada',
-				priorityLabel: 'Enfoque preventivo antes de octubre 2027',
-				ratio: 0.38,
-				tone: 'success' as const,
-				penaltyCap: 'Exposición Moderada (hasta 5.000 UTM)',
-				recommended: '01 · Auditoría Técnica y Legal Completa',
-				serviceValue: 'Auditoría Técnica y Legal Completa' as ServiceName,
-				rationale:
-					'Tu plataforma muestra menor superficie de riesgo, pero conviene validar el registro de consentimientos y la Matriz RAT con tiempo antes de la entrada en vigencia.'
-			};
-		}
-
-		return {
-			score,
-			level: 'Alta',
-			priorityLabel: 'Prioridad crítica',
-			ratio: isCritical ? 0.92 : 0.72,
-			tone: 'alert' as const,
-			penaltyCap: isCritical
-				? 'Hasta 20.000 UTM según gravedad'
-				: 'Hasta 10.000 - 20.000 UTM según gravedad',
-			recommended: '01 · Auditoría Técnica y Legal Completa',
-			serviceValue: 'Auditoría Técnica y Legal Completa' as ServiceName,
-			rationale:
-				'Tus sistemas presentan brechas técnicas que un documento legal por sí solo no cubre. Se requiere revisar código, estructura de base de datos y flujos de eliminación antes de las fiscalizaciones.'
-		};
+		return { ...tone, active, graves, leves, rank, rationale, cap, accumTotal };
 	});
 
+	const reduceMotion =
+		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const capTween = new Tween(
+		untrack(() => simulation.cap),
+		{ duration: reduceMotion ? 0 : 550, easing: cubicOut }
+	);
+	const accumTween = new Tween(
+		untrack(() => simulation.accumTotal),
+		{ duration: reduceMotion ? 0 : 550, easing: cubicOut }
+	);
+	$effect(() => {
+		capTween.target = simulation.cap;
+		accumTween.target = simulation.accumTotal;
+	});
 	const services: {
 		index: string;
 		title: string;
-		selectValue: ServiceName;
-		badge: string | null;
+		badge: string;
 		subtitle: string;
 		deliverables: string[];
-		footnote: string | null;
+		footnote: string;
 		cta: string;
 		recommended: boolean;
 	}[] = [
 		{
 			index: '01',
 			title: 'Auditoría Técnica y Legal Completa',
-			selectValue: 'Auditoría Técnica y Legal Completa',
 			badge: 'Servicio Principal',
 			subtitle:
-				'Diagnóstico integral de alcance cerrado sobre tu plataforma, estructura de datos y respaldo jurídico.',
+				'Verificación integral —externa e interna— de cómo tus sistemas capturan, almacenan, protegen y eliminan datos personales bajo la Ley N° 21.719.',
 			deliverables: [
-				'Revisión externa de formularios, casillas de consentimiento, cookies/rastreadores y políticas publicadas.',
-				'Auditoría en solo lectura del código fuente y estructura de bases de datos (sin acceder a datos reales).',
-				'Verificación de trazabilidad de consentimiento y flujo real de eliminación (ARSOPB).',
-				'Validación jurídica bajo Art. 12, 13 y construcción o contraste de Matriz RAT.',
-				'Informe Técnico-Legal y Plan de correcciones priorizado por severidad para tu equipo.'
+				'Revisión externa de formularios, casillas de consentimiento (finalidades separadas y sin premarcar), cookies, rastreadores y llamadas a terceros antes del consentimiento.',
+				'Revisión en solo lectura de la arquitectura, flujos de datos y estructura de almacenamiento (sin acceder a datos reales de tus clientes).',
+				'Verificación de la trazabilidad del consentimiento: fecha, hora, versión aceptada y origen de cada autorización.',
+				'Revisión del flujo de eliminación o anonimización (ARSOPB), incluyendo tablas relacionadas y políticas de respaldo.',
+				'Evaluación de permisos, accesos, tratamiento de datos sensibles y plazos de conservación.',
+				'Revisión legal de políticas y textos publicados, entrega de informe técnico-jurídico con semáforo de severidad, calificación legal, plan de remediación priorizado y sesión de entrega con tu equipo.'
 			],
-			footnote: null,
-			cta: 'Cotizar Auditoría',
+			footnote:
+				'Valor según cantidad de sistemas, volumen de información y presencia de datos sensibles. Cotización cerrada antes de comenzar.',
+			cta: 'Cotizar Auditoría Completa',
 			recommended: true
 		},
 		{
 			index: '02',
-			title: 'Re-auditoría, Sello y Acompañamiento Continuo',
-			selectValue: 'Re-auditoría, Sello y Acompañamiento Continuo',
-			badge: 'Post-auditoría',
+			title: 'Re-auditoría y Sello de Cumplimiento',
+			badge: 'Opcional · Post-auditoría',
 			subtitle:
-				'Verificación de las correcciones aplicadas por tu equipo y respaldo verificable ante terceros.',
+				'Validación de las correcciones aplicadas por tu equipo y respaldo verificable ante terceros.',
 			deliverables: [
-				'Validación técnica de correcciones implementadas tras la auditoría inicial.',
+				'Validación técnica de las correcciones implementadas tras la auditoría principal.',
+				'Verificación final de consistencia entre textos legales y el sistema en producción.',
 				'Constancia privada de auditoría aprobada para gerencia, directorios y clientes corporativos.',
-				'Sello QR verificable en registro público con vigencia semestral.',
-				'Acompañamiento periódico de cumplimiento (preparación para Modelo de Prevención de Infracciones y futura designación de DPO Externo).'
+				'Sello QR verificable con vigencia semestral.'
 			],
-			footnote: 'Ejecución de correcciones técnicas disponible bajo cotización aparte.',
-			cta: 'Consultar Continuidad',
+			footnote:
+				'Disponible una vez finalizada la auditoría principal. La ejecución de correcciones técnicas se cotiza por separado.',
+			cta: 'Consultar Re-auditoría',
 			recommended: false
 		}
 	];
@@ -381,7 +514,7 @@
 			entity: 'Comercializadora Industrial del Pacífico Ltda.',
 			rut: '77.998.877-6',
 			status: 'Suspendido por Mora',
-			scheme: 'Re-auditoría y Sello Semestral',
+			scheme: 'Re-auditoría y Sello de Cumplimiento',
 			lastAudit: '2026-09-02',
 			hash: '4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a',
 			note: 'Vigencia registral suspendida temporalmente por falta de re-auditoría semestral o mora administrativa.'
@@ -403,7 +536,6 @@
 	}
 
 	// Formulario de contacto
-	let selectedService = $state<ServiceName>('Auditoría Técnica y Legal Completa');
 	let contactPerson = $state('');
 	let companySite = $state('');
 	let corporateEmail = $state('');
@@ -415,34 +547,24 @@
 		folio: string;
 		contactPerson: string;
 		companySite: string;
-		service: string;
 		updatesAuthorized: boolean;
 		timestamp: string;
 		sha256: string;
 	} | null>(null);
 
-	function chooseServiceForEvaluation(service: ServiceName) {
-		selectedService = service;
+	function scrollToEvaluation() {
 		const target = document.getElementById('evaluacion');
+		const personInput = document.getElementById('eval-person') as HTMLInputElement | null;
 		target?.scrollIntoView({ behavior: 'smooth' });
+		personInput?.focus({ preventScroll: true });
 	}
 
-	function shortHash(seed: string): string {
-		let h = 2166136261;
-		for (let i = 0; i < seed.length; i++) {
-			h ^= seed.charCodeAt(i);
-			h = Math.imul(h, 16777619);
-		}
-		const hex = (h >>> 0).toString(16).padStart(8, '0');
-		return `${hex}a31f92c80e4d7b615092f3a8d1c7e4b092a5d8e1c3f6094b72e81a3d`;
-	}
-
-	function handleExecutiveSubmit(event: SubmitEvent) {
+	async function handleExecutiveSubmit(event: SubmitEvent) {
 		event.preventDefault();
 		formError = '';
 
 		if (contactPerson.trim().length < 3) {
-			formError = 'Indique su nombre y cargo para coordinar la evaluación.';
+			formError = 'Indique su nombre y apellido para coordinar la evaluación.';
 			return;
 		}
 		if (companySite.trim().length < 3) {
@@ -460,17 +582,17 @@
 		}
 
 		const now = new Date().toISOString();
-		const seed = `${contactPerson.trim()}|${companySite.trim()}|${corporateEmail.trim()}|${selectedService}|${now}`;
-		const folioNum = (Math.abs(seed.split('').reduce((a, c) => a * 33 + c.charCodeAt(0), 11)) % 900000) + 100000;
+		const seed = `${contactPerson.trim()}|${companySite.trim()}|${corporateEmail.trim()}|${systemScope.trim()}|${now}`;
+		const hash = await sha256Hex(seed);
+		const folioNum = folioFromHash(hash);
 
 		formReceipt = {
 			folio: `EVAL-${folioNum}`,
 			contactPerson: contactPerson.trim(),
 			companySite: companySite.trim(),
-			service: selectedService,
 			updatesAuthorized: consentUpdates,
 			timestamp: now,
-			sha256: shortHash(seed)
+			sha256: hash
 		};
 	}
 </script>
@@ -491,11 +613,11 @@
 			</span>
 
 			<h1 class="hero__title" id="hero-titulo">
-				Un PDF en tu web no te salva de una multa. Auditamos tus sistemas y bases de datos.
+				Una política de privacidad no basta. Verificamos en tu código y en tu base de datos que cumples la ley.
 			</h1>
 
 			<p class="hero__lede">
-				Verificamos a nivel técnico y jurídico cómo tu plataforma captura, almacena, protege y elimina datos personales. Te entregamos un informe de brechas con respaldo legal y la guía exacta de correcciones para tu equipo antes de las fiscalizaciones.
+				Auditamos en solo lectura el código y el esquema de tus bases de datos para comprobar cómo capturas, almacenas, proteges y eliminas datos personales. Recibes un informe de brechas con respaldo jurídico y el plan exacto de correcciones para tu equipo, antes de las fiscalizaciones.
 			</p>
 
 			<div class="hero__actions">
@@ -512,7 +634,7 @@
 		<aside class="dossier" aria-label="Reporte de auditoría técnico-legal">
 			<div class="dossier__head">
 				<h2 class="dossier__title">Reporte de auditoría técnico-legal</h2>
-				<span class="dossier__folio">FOLIO LEX-2026-084</span>
+				<span class="dossier__folio">EJEMPLO ILUSTRATIVO</span>
 			</div>
 
 			<div class="dossier__list" role="tablist" aria-label="Áreas verificadas en la auditoría LexCompliance">
@@ -604,9 +726,9 @@
 <section class="section section--slate" aria-labelledby="titulo-comparativa">
 	<div class="container">
 		<div class="section__head">
-			<h2 class="section__title" id="titulo-comparativa">De políticas archivadas a cumplimiento verificable en tu sistema</h2>
+			<h2 class="section__title" id="titulo-comparativa">Papel vs. código: lo que revisa una auditoría tradicional y lo que revisamos nosotros</h2>
 			<p class="section__lede">
-				Diferencia práctica entre redactar documentos aislados y auditar cómo operan realmente tus plataformas y bases de datos.
+				Una política de privacidad dice lo que tu empresa promete. Tu código y tu base de datos muestran lo que realmente ocurre.
 			</p>
 		</div>
 
@@ -615,21 +737,21 @@
 				<thead>
 					<tr>
 						<th scope="col">Dimensión</th>
-						<th scope="col">Asesoría Documental Tradicional</th>
-						<th scope="col">Auditoría Técnica-Legal LexCompliance</th>
+						<th scope="col">Auditoría legal tradicional (papel)</th>
+						<th scope="col">LexCompliance (código y base de datos)</th>
 					</tr>
 				</thead>
 				<tbody>
 					{#each comparisonRows as row}
 						<tr>
 							<th scope="row">{row.dimension}</th>
-							<td class="compare-table__legacy" data-label="Asesoría Documental Tradicional">
+							<td class="compare-table__legacy" data-label="Auditoría legal tradicional (papel)">
 								<span class="compare-cell">
 									<X size={16} strokeWidth={1.5} aria-hidden="true" />
 									<span>{row.traditional}</span>
 								</span>
 							</td>
-							<td class="compare-table__lexdata" data-label="Auditoría Técnica-Legal LexCompliance">
+							<td class="compare-table__lexdata" data-label="LexCompliance (código y base de datos)">
 								<span class="compare-cell">
 									<CheckCircle2 size={16} strokeWidth={1.5} aria-hidden="true" />
 									<span>{row.lexcompliance}</span>
@@ -697,9 +819,9 @@
 <section class="section section--slate" id="metodologia" aria-labelledby="titulo-metodologia">
 	<div class="container">
 		<div class="section__head">
-			<h2 class="section__title" id="titulo-metodologia">Metodología en cuatro etapas</h2>
+			<h2 class="section__title" id="titulo-metodologia">Metodología en tres etapas</h2>
 			<p class="section__lede">
-				Un proceso acotado, seguro y trazable para entregar claridad jurídica y técnica a tu directorio y equipo de desarrollo.
+				Un proceso acotado, confidencial y trazable, con tres roles claros: alcance, auditoría técnica y dictamen jurídico.
 			</p>
 		</div>
 
@@ -712,6 +834,23 @@
 				</li>
 			{/each}
 		</ol>
+
+		<div class="section__head section__head--compact deliverables-head">
+			<h3 class="section__title" id="titulo-entregables">Qué recibes al terminar</h3>
+			<p class="section__lede">
+				Cuatro entregables concretos, pensados para que tu gerencia decida y tu equipo técnico ejecute.
+			</p>
+		</div>
+
+		<ul class="steps steps--four" aria-labelledby="titulo-entregables">
+			{#each deliverables as item}
+				<li class="step">
+					<span class="step__num">{item.figure}</span>
+					<h4 class="step__title">{item.title}</h4>
+					<p class="step__detail">{item.detail}</p>
+				</li>
+			{/each}
+		</ul>
 	</div>
 </section>
 
@@ -720,155 +859,132 @@
 		<div class="section__head">
 			<h2 class="section__title" id="titulo-simulador">Simulador de riesgo técnico-legal</h2>
 			<p class="section__lede">
-				Evalúa en un minuto la exposición de tu plataforma y descubre por dónde partir antes de las fiscalizaciones de octubre de 2027.
+				Marca lo que ocurre en tus sistemas y revisa, según el texto de la Ley N° 21.719, en qué categoría de infracción podría caer cada brecha y cuál es su tope de multa.
 			</p>
 		</div>
 
 		<div class="simulator">
 			<div class="simulator__controls">
-				<fieldset class="sim-group">
-					<legend class="sim-group__legend">1. Tipo de plataforma</legend>
-					<div class="sim-choices">
-						<label class="sim-choice" class:sim-choice--active={simPlatform === 'web'}>
-							<input
-								class="visually-hidden"
-								type="radio"
-								name="sim-platform"
-								value="web"
-								checked={simPlatform === 'web'}
-								onchange={() => (simPlatform = 'web')}
-							/>
-							<span>Sitio web / Formularios</span>
-						</label>
-						<label class="sim-choice" class:sim-choice--active={simPlatform === 'store'}>
-							<input
-								class="visually-hidden"
-								type="radio"
-								name="sim-platform"
-								value="store"
-								checked={simPlatform === 'store'}
-								onchange={() => (simPlatform = 'store')}
-							/>
-							<span>Tienda online / App propia</span>
-						</label>
-						<label class="sim-choice" class:sim-choice--active={simPlatform === 'sensitive'}>
-							<input
-								class="visually-hidden"
-								type="radio"
-								name="sim-platform"
-								value="sensitive"
-								checked={simPlatform === 'sensitive'}
-								onchange={() => (simPlatform = 'sensitive')}
-							/>
-							<span>Plataforma digital / Sistema con datos sensibles</span>
-						</label>
-					</div>
-				</fieldset>
-
-				<fieldset class="sim-group">
-					<legend class="sim-group__legend">2. Estado técnico actual</legend>
-					<div class="sim-checks">
-						<label class="sim-check">
-							<input type="checkbox" bind:checked={simTech.noConsentVersion} />
-							<span>No guardamos registro de qué versión de la política aceptó cada usuario</span>
-						</label>
-						<label class="sim-check">
-							<input type="checkbox" bind:checked={simTech.fakeDelete} />
-							<span>Al eliminar un usuario solo desactivamos su cuenta sin borrar sus datos</span>
-						</label>
-						<label class="sim-check">
-							<input type="checkbox" bind:checked={simTech.sensitiveFields} />
-							<span>Almacenamos RUT, datos de salud, biométricos o financieros</span>
-						</label>
-						<label class="sim-check">
-							<input type="checkbox" bind:checked={simTech.unmappedThirdParties} />
-							<span>Enviamos datos a terceros (CRMs, pasarelas, publicidad) sin inventario técnico</span>
-						</label>
-					</div>
-				</fieldset>
-
-				<fieldset class="sim-group">
-					<legend class="sim-group__legend">3. Respaldo documental actual</legend>
-					<div class="sim-choices">
-						<label class="sim-choice" class:sim-choice--active={simDocs === 'none'}>
-							<input
-								class="visually-hidden"
-								type="radio"
-								name="sim-docs"
-								value="none"
-								checked={simDocs === 'none'}
-								onchange={() => (simDocs = 'none')}
-							/>
-							<span>Sin políticas ni Matriz RAT</span>
-						</label>
-						<label class="sim-choice" class:sim-choice--active={simDocs === 'policies'}>
-							<input
-								class="visually-hidden"
-								type="radio"
-								name="sim-docs"
-								value="policies"
-								checked={simDocs === 'policies'}
-								onchange={() => (simDocs = 'policies')}
-							/>
-							<span>Solo políticas redactadas (sin revisión técnica)</span>
-						</label>
-						<label class="sim-choice" class:sim-choice--active={simDocs === 'partial'}>
-							<input
-								class="visually-hidden"
-								type="radio"
-								name="sim-docs"
-								value="partial"
-								checked={simDocs === 'partial'}
-								onchange={() => (simDocs = 'partial')}
-							/>
-							<span>Revisión parcial</span>
-						</label>
-					</div>
-				</fieldset>
+				{#each simGroups as group, groupIndex (group.title)}
+					<fieldset class="sim-group">
+						<legend class="sim-group__legend">
+							<span class="sim-group__num">{groupIndex + 1}</span>
+							{group.title}
+						</legend>
+						<div class="sim-options">
+							{#each group.items as item (item.id)}
+								<label
+									class="sim-option sim-option--check"
+									class:sim-option--active={simChecked[item.id]}
+								>
+									<input class="visually-hidden" type="checkbox" bind:checked={simChecked[item.id]} />
+									<span class="sim-option__body">
+										<span class="sim-option__label">{item.label}</span>
+										<span class="sim-option__cite">
+											{item.duty} · {item.infraction} · {SEVERITY[item.severity].label}
+										</span>
+									</span>
+									<span class="sim-option__impact">hasta {fmt(SEVERITY[item.severity].cap)}</span>
+								</label>
+							{/each}
+						</div>
+					</fieldset>
+				{/each}
 			</div>
 
-			<aside class="simulator__result" aria-live="polite">
+			<aside
+				class="simulator__result"
+				aria-label="Resultado del simulador"
+				style={`--sim-tone: ${simulation.color}; --sim-ink: ${simulation.ink}`}
+			>
+				<p class="visually-hidden" aria-live="polite">
+					{simulation.level}. Tope por infracción: hasta {fmt(simulation.cap)} UTM. {simulation.graves} brechas graves y {simulation.leves} leves marcadas.
+				</p>
+
 				<div class="simulator__result-head">
-					<span class="simulator__result-label">{simulation.priorityLabel}</span>
-					<span
-						class="simulator__badge"
-						class:simulator__badge--alert={simulation.tone === 'alert'}
-						class:simulator__badge--success={simulation.tone === 'success'}
-					>
-						{#if simulation.tone === 'alert'}
+					<span class="simulator__result-label">Tope legal por infracción (art. 35)</span>
+					<span class="simulator__badge">
+						{#if simulation.alert}
 							<AlertTriangle size={15} strokeWidth={1.5} aria-hidden="true" />
 						{:else}
 							<CheckCircle2 size={15} strokeWidth={1.5} aria-hidden="true" />
 						{/if}
-						<span>Exposición {simulation.level}</span>
+						<span>{simulation.level === 'Sin brechas' ? 'Sin brechas marcadas' : `Categoría ${simulation.level}`}</span>
 					</span>
 				</div>
 
-				<p class="simulator__cap">{simulation.penaltyCap}</p>
-
-				<div class="simulator__meter" aria-hidden="true">
-					<span
-						class="simulator__meter-fill"
-						class:simulator__meter-fill--alert={simulation.tone === 'alert'}
-						class:simulator__meter-fill--success={simulation.tone === 'success'}
-						style={`transform: scaleX(${simulation.ratio})`}
-					></span>
+				<div class="simulator__figure" aria-hidden="true">
+					<p class="simulator__cap">
+						{#if simulation.rank > 0}
+							<span class="simulator__cap-prefix">hasta</span>
+						{/if}
+						<span class="simulator__cap-num">{fmt(capTween.current)}</span>
+						<span class="simulator__cap-unit">UTM</span>
+					</p>
+					<p class="simulator__count">
+						{#if simulation.active.length === 0}
+							Ninguna brecha marcada
+						{:else}
+							{simulation.active.length} {simulation.active.length === 1 ? 'brecha marcada' : 'brechas marcadas'} ({simulation.graves} {simulation.graves === 1 ? 'grave' : 'graves'} y {simulation.leves} {simulation.leves === 1 ? 'leve' : 'leves'})
+						{/if}
+					</p>
 				</div>
+
+				{#if simulation.active.length >= 2}
+					<div class="simulator__accum">
+						<p class="simulator__accum-text">
+							Si la Agencia las trata como conductas independientes, los topes se acumulan (art. 37): suma teórica de hasta <strong>{fmt(accumTween.current)} UTM</strong>.
+						</p>
+						<div class="simulator__meter" aria-hidden="true">
+							<span
+								class="simulator__meter-fill"
+								style={`transform: scaleX(${Math.min(1, accumTween.current / SIM_MAX_ACCUM)})`}
+							></span>
+						</div>
+					</div>
+				{/if}
+
+				<ol class="simulator__levels" aria-label="Categorías de infracción según la ley">
+					<li class:is-reached={simulation.rank >= 1}>
+						<strong>Leve</strong>
+						<span>hasta 5.000</span>
+					</li>
+					<li class:is-reached={simulation.rank >= 2}>
+						<strong>Grave</strong>
+						<span>hasta 10.000</span>
+					</li>
+					<li class="is-conditional">
+						<strong>Gravísima</strong>
+						<span>hasta 20.000 · requiere dolo o fraude</span>
+					</li>
+				</ol>
 
 				<p class="simulator__rationale">{simulation.rationale}</p>
 
-				<dl class="simulator__rec">
-					<dt>Servicio recomendado</dt>
-					<dd>{simulation.recommended}</dd>
-				</dl>
+				{#if simulation.active.length > 0}
+					<div class="simulator__drivers">
+						<h3 class="simulator__drivers-title">Brechas marcadas y su base legal</h3>
+						<ul class="simulator__drivers-list">
+							{#each simulation.active as item (item.id)}
+								<li animate:flip={{ duration: reduceMotion ? 0 : 300 }}>
+									<span>
+										{item.short}
+										<small>{item.infraction}</small>
+									</span>
+									<strong>hasta {fmt(SEVERITY[item.severity].cap)}</strong>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				{/if}
 
-				<button
-					type="button"
-					class="btn"
-					onclick={() => chooseServiceForEvaluation(simulation.serviceValue)}
-				>
-					Cotizar Auditoría Técnica y Legal
+				<button type="button" class="btn" onclick={scrollToEvaluation}>
+					Solicitar evaluación
 				</button>
+
+				<p class="simulator__disclaimer">
+					Basado en el texto de la Ley N° 21.719 (arts. 34 bis, 34 ter, 34 quáter, 35 y 37). Los topes son máximos por infracción, no montos esperados. Si varias brechas nacen de una misma conducta, se aplica una sola multa, la de la infracción más grave; solo las conductas independientes acumulan sanciones. La Agencia fija el monto real según la gravedad, el perjuicio, el número de titulares afectados, los datos sensibles y la capacidad económica. Es una orientación, no asesoría legal ni una predicción de multa.
+				</p>
 			</aside>
 		</div>
 	</div>
@@ -885,12 +1001,16 @@
 
 		<div class="tiers">
 			{#each services as service}
-				<article class="tier" class:tier--recommended={service.recommended}>
+				<article
+					class="tier"
+					class:tier--recommended={service.recommended}
+					class:tier--optional={!service.recommended}
+				>
 					<div class="tier__head">
 						<span class="tier__index">{service.index}</span>
-						{#if service.badge}
-							<span class="tier__tag">{service.badge}</span>
-						{/if}
+						<span class="tier__tag" class:tier__tag--optional={!service.recommended}>
+							{service.badge}
+						</span>
 					</div>
 					<h3 class="tier__title">{service.index} · {service.title}</h3>
 					<p class="tier__sub">{service.subtitle}</p>
@@ -899,16 +1019,12 @@
 							<li>{line}</li>
 						{/each}
 					</ol>
-					{#if service.footnote}
-						<p class="tier__footnote">{service.footnote}</p>
-					{:else}
-						<p class="tier__footnote">Entrega de informe ejecutivo y guía técnica priorizada por severidad.</p>
-					{/if}
+					<p class="tier__footnote">{service.footnote}</p>
 					<div class="tier__action">
 						<button
 							type="button"
 							class={service.recommended ? 'btn' : 'btn btn--outline'}
-							onclick={() => chooseServiceForEvaluation(service.selectValue)}
+							onclick={scrollToEvaluation}
 						>
 							{service.cta}
 						</button>
@@ -1021,7 +1137,7 @@
 				</form>
 
 				<div class="verifier__demos">
-					<span class="verifier__demos-label">Prueba rápida con folios demo:</span>
+					<span class="verifier__demos-label">Folios de demostración (el registro real se publicará con los primeros sellos emitidos):</span>
 					<div class="verifier__demos-row">
 						<button
 							type="button"
@@ -1126,14 +1242,14 @@
 				<form class="eval-form" data-endpoint="" onsubmit={handleExecutiveSubmit} novalidate>
 					<div class="field-row">
 						<div class="field">
-							<label class="field__label" for="eval-person">Nombre y cargo (obligatorio)</label>
+							<label class="field__label" for="eval-person">Nombre y apellido (obligatorio)</label>
 							<input
 								class="field__input"
 								id="eval-person"
 								name="contactPerson"
 								type="text"
 								autocomplete="name"
-								placeholder="Gerencia General / Tecnología"
+								placeholder="Ej. Juan Pérez"
 								bind:value={contactPerson}
 								aria-required="true"
 							/>
@@ -1152,10 +1268,8 @@
 								aria-required="true"
 							/>
 						</div>
-					</div>
 
-					<div class="field-row">
-						<div class="field">
+						<div class="field field--full">
 							<label class="field__label" for="eval-email">Correo corporativo (obligatorio)</label>
 							<input
 								class="field__input"
@@ -1167,16 +1281,6 @@
 								bind:value={corporateEmail}
 								aria-required="true"
 							/>
-						</div>
-
-						<div class="field">
-							<label class="field__label" for="eval-service">Servicio de interés</label>
-							<select class="field__input" id="eval-service" name="service" bind:value={selectedService}>
-								<option value="Auditoría Técnica y Legal Completa">Auditoría Técnica y Legal Completa</option>
-								<option value="Re-auditoría, Sello y Acompañamiento Continuo">
-									Re-auditoría, Sello y Acompañamiento Continuo
-								</option>
-							</select>
 						</div>
 					</div>
 
@@ -1238,10 +1342,6 @@
 							<div>
 								<dt>Contacto / Empresa</dt>
 								<dd>{formReceipt.contactPerson}, {formReceipt.companySite}</dd>
-							</div>
-							<div>
-								<dt>Servicio</dt>
-								<dd>{formReceipt.service}</dd>
 							</div>
 							<div>
 								<dt>Alertas Ley N° 21.719</dt>
