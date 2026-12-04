@@ -539,6 +539,7 @@
 	let contactPerson = $state('');
 	let companySite = $state('');
 	let corporateEmail = $state('');
+	let systemScope = $state('');
 	let consentEvaluation = $state(false);
 	let consentUpdates = $state(false);
 	let formError = $state('');
@@ -581,7 +582,7 @@
 		}
 
 		const now = new Date().toISOString();
-		const seed = `${contactPerson.trim()}|${companySite.trim()}|${corporateEmail.trim()}|${now}`;
+		const seed = `${contactPerson.trim()}|${companySite.trim()}|${corporateEmail.trim()}|${systemScope.trim()}|${now}`;
 		const hash = await sha256Hex(seed);
 		const folioNum = folioFromHash(hash);
 
@@ -1281,6 +1282,18 @@
 								aria-required="true"
 							/>
 						</div>
+					</div>
+
+					<div class="field">
+						<label class="field__label" for="eval-notes">¿Qué sistema o base de datos deseas evaluar?</label>
+						<textarea
+							class="field__textarea"
+							id="eval-notes"
+							name="notes"
+							rows="3"
+							placeholder="Describe brevemente tu sitio, aplicación, comercio electrónico o integraciones principales."
+							bind:value={systemScope}
+						></textarea>
 					</div>
 
 					<div class="consent-group">
