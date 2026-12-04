@@ -1606,6 +1606,10 @@
   min-width: 0;
 }
 
+.field--full {
+  grid-column: 1 / -1;
+}
+
 .field__label {
   font-size: var(--text-sm);
   font-weight: 600;

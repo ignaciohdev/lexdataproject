@@ -25,9 +25,6 @@
 	} from 'lucide-svelte';
 
 	type AuditControlKey = 'consent' | 'db' | 'arsopb' | 'legal';
-	type ServiceName =
-		| 'Auditoría Técnica y Legal Completa'
-		| 'Re-auditoría y Sello de Cumplimiento';
 
 	interface AuditControl {
 		id: AuditControlKey;
@@ -444,7 +441,6 @@
 	const services: {
 		index: string;
 		title: string;
-		selectValue: ServiceName;
 		badge: string;
 		subtitle: string;
 		deliverables: string[];
@@ -455,7 +451,6 @@
 		{
 			index: '01',
 			title: 'Auditoría Técnica y Legal Completa',
-			selectValue: 'Auditoría Técnica y Legal Completa',
 			badge: 'Servicio Principal',
 			subtitle:
 				'Verificación integral —externa e interna— de cómo tus sistemas capturan, almacenan, protegen y eliminan datos personales bajo la Ley N° 21.719.',
@@ -475,7 +470,6 @@
 		{
 			index: '02',
 			title: 'Re-auditoría y Sello de Cumplimiento',
-			selectValue: 'Re-auditoría y Sello de Cumplimiento',
 			badge: 'Opcional · Post-auditoría',
 			subtitle:
 				'Validación de las correcciones aplicadas por tu equipo y respaldo verificable ante terceros.',
@@ -542,11 +536,9 @@
 	}
 
 	// Formulario de contacto
-	let selectedService = $state<ServiceName>('Auditoría Técnica y Legal Completa');
 	let contactPerson = $state('');
 	let companySite = $state('');
 	let corporateEmail = $state('');
-	let systemScope = $state('');
 	let consentEvaluation = $state(false);
 	let consentUpdates = $state(false);
 	let formError = $state('');
@@ -554,16 +546,16 @@
 		folio: string;
 		contactPerson: string;
 		companySite: string;
-		service: string;
 		updatesAuthorized: boolean;
 		timestamp: string;
 		sha256: string;
 	} | null>(null);
 
-	function chooseServiceForEvaluation(service: ServiceName) {
-		selectedService = service;
+	function scrollToEvaluation() {
 		const target = document.getElementById('evaluacion');
+		const personInput = document.getElementById('eval-person') as HTMLInputElement | null;
 		target?.scrollIntoView({ behavior: 'smooth' });
+		personInput?.focus({ preventScroll: true });
 	}
 
 	async function handleExecutiveSubmit(event: SubmitEvent) {
@@ -571,7 +563,7 @@
 		formError = '';
 
 		if (contactPerson.trim().length < 3) {
-			formError = 'Indique su nombre y cargo para coordinar la evaluación.';
+			formError = 'Indique su nombre y apellido para coordinar la evaluación.';
 			return;
 		}
 		if (companySite.trim().length < 3) {
@@ -589,7 +581,7 @@
 		}
 
 		const now = new Date().toISOString();
-		const seed = `${contactPerson.trim()}|${companySite.trim()}|${corporateEmail.trim()}|${selectedService}|${now}`;
+		const seed = `${contactPerson.trim()}|${companySite.trim()}|${corporateEmail.trim()}|${now}`;
 		const hash = await sha256Hex(seed);
 		const folioNum = folioFromHash(hash);
 
@@ -597,7 +589,6 @@
 			folio: `EVAL-${folioNum}`,
 			contactPerson: contactPerson.trim(),
 			companySite: companySite.trim(),
-			service: selectedService,
 			updatesAuthorized: consentUpdates,
 			timestamp: now,
 			sha256: hash
@@ -986,11 +977,7 @@
 					</div>
 				{/if}
 
-				<button
-					type="button"
-					class="btn"
-					onclick={() => chooseServiceForEvaluation('Auditoría Técnica y Legal Completa')}
-				>
+				<button type="button" class="btn" onclick={scrollToEvaluation}>
 					Solicitar evaluación
 				</button>
 
@@ -1036,7 +1023,7 @@
 						<button
 							type="button"
 							class={service.recommended ? 'btn' : 'btn btn--outline'}
-							onclick={() => chooseServiceForEvaluation(service.selectValue)}
+							onclick={scrollToEvaluation}
 						>
 							{service.cta}
 						</button>
@@ -1254,14 +1241,14 @@
 				<form class="eval-form" data-endpoint="" onsubmit={handleExecutiveSubmit} novalidate>
 					<div class="field-row">
 						<div class="field">
-							<label class="field__label" for="eval-person">Nombre y cargo (obligatorio)</label>
+							<label class="field__label" for="eval-person">Nombre y apellido (obligatorio)</label>
 							<input
 								class="field__input"
 								id="eval-person"
 								name="contactPerson"
 								type="text"
 								autocomplete="name"
-								placeholder="Gerencia General / Tecnología"
+								placeholder="Ej. Juan Pérez"
 								bind:value={contactPerson}
 								aria-required="true"
 							/>
@@ -1280,10 +1267,8 @@
 								aria-required="true"
 							/>
 						</div>
-					</div>
 
-					<div class="field-row">
-						<div class="field">
+						<div class="field field--full">
 							<label class="field__label" for="eval-email">Correo corporativo (obligatorio)</label>
 							<input
 								class="field__input"
@@ -1296,30 +1281,6 @@
 								aria-required="true"
 							/>
 						</div>
-
-						<div class="field">
-							<label class="field__label" for="eval-service">Servicio de interés</label>
-							<select class="field__input" id="eval-service" name="service" bind:value={selectedService}>
-								<option value="Auditoría Técnica y Legal Completa">
-									Auditoría Técnica y Legal Completa
-								</option>
-								<option value="Re-auditoría y Sello de Cumplimiento">
-									Re-auditoría y Sello de Cumplimiento
-								</option>
-							</select>
-						</div>
-					</div>
-
-					<div class="field">
-						<label class="field__label" for="eval-notes">¿Qué sistema o base de datos deseas evaluar?</label>
-						<textarea
-							class="field__textarea"
-							id="eval-notes"
-							name="notes"
-							rows="3"
-							placeholder="Describe brevemente tu sitio, aplicación, comercio electrónico o integraciones principales."
-							bind:value={systemScope}
-						></textarea>
 					</div>
 
 					<div class="consent-group">
@@ -1368,10 +1329,6 @@
 							<div>
 								<dt>Contacto / Empresa</dt>
 								<dd>{formReceipt.contactPerson}, {formReceipt.companySite}</dd>
-							</div>
-							<div>
-								<dt>Servicio</dt>
-								<dd>{formReceipt.service}</dd>
 							</div>
 							<div>
 								<dt>Alertas Ley N° 21.719</dt>
