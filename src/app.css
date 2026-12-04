@@ -2341,6 +2341,29 @@ dd.mono-value {
   color: var(--color-navy-ink-2);
 }
 
+.simulator__accum {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  border-radius: var(--radius-control);
+  background: color-mix(in oklch, var(--color-navy-2) 70%, transparent);
+  border: var(--rule-hair) solid var(--color-navy-rule);
+}
+
+.simulator__accum-text {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--color-navy-ink-2);
+}
+
+.simulator__accum-text strong {
+  font-family: var(--font-outlier);
+  font-weight: 600;
+  color: var(--color-navy-ink);
+  font-variant-numeric: tabular-nums;
+}
+
 .simulator__levels {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

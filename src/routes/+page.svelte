@@ -274,8 +274,11 @@
 	// Base legal: Ley N° 21.719, arts. 34 bis (leves, hasta 5.000 UTM), 34 ter (graves, hasta 10.000 UTM),
 	// 34 quáter (gravísimas, hasta 20.000 UTM), 35 (sanciones) y 37 (las conductas independientes acumulan
 	// sanciones; una misma conducta con varias infracciones recibe una sola multa, la más grave).
-	// Cada brecha marcada suma el tope de la categoría en que podría calificar. Es un techo legal
-	// orientativo, no una predicción de multa. Las gravísimas exigen fraude, malicia o dolo y no se asignan.
+	// Cada brecha marcada se asocia a la categoría de infracción en que podría calificar.
+	// Opción A: el número principal muestra el tope legal POR INFRACCIÓN de la categoría más alta
+	// alcanzada (0, 5.000 o 10.000 UTM, art. 35), y como dato secundario contextualizado se informa
+	// la cantidad de brechas y la suma teórica si la Agencia las trata como conductas independientes (art. 37).
+	// Las gravísimas exigen fraude, malicia o dolo y no se asignan automáticamente.
 	type Severity = 'leve' | 'grave';
 
 	const SEVERITY: Record<Severity, { label: string; cap: number }> = {
@@ -392,7 +395,7 @@
 	];
 
 	const simItems = simGroups.flatMap((group) => group.items);
-	const SIM_MAX_TOTAL = simItems.reduce((sum, item) => sum + SEVERITY[item.severity].cap, 0);
+	const SIM_MAX_ACCUM = simItems.reduce((sum, item) => sum + SEVERITY[item.severity].cap, 0);
 	const utmFormat = new Intl.NumberFormat('es-CL');
 	const fmt = (value: number) => utmFormat.format(Math.round(value));
 
@@ -404,8 +407,9 @@
 			.sort((a, b) => SEVERITY[b.severity].cap - SEVERITY[a.severity].cap);
 		const graves = active.filter((item) => item.severity === 'grave').length;
 		const leves = active.length - graves;
-		const total = active.reduce((sum, item) => sum + SEVERITY[item.severity].cap, 0);
 		const rank = graves > 0 ? 2 : leves > 0 ? 1 : 0;
+		const cap = rank === 2 ? 10000 : rank === 1 ? 5000 : 0;
+		const accumTotal = active.reduce((sum, item) => sum + SEVERITY[item.severity].cap, 0);
 
 		const tone =
 			rank === 2
@@ -419,21 +423,25 @@
 				? 'Al menos una de las brechas marcadas podría calificar como infracción grave (hasta 10.000 UTM cada una). Verificarlas en el código y en la base de datos es lo que permite corregirlas antes de la entrada en vigencia.'
 				: rank === 1
 					? 'Las brechas marcadas podrían calificar como infracciones leves (amonestación escrita o multa de hasta 5.000 UTM). Son las más simples de corregir.'
-					: 'Marca lo que aplica a tu empresa para ver qué categoría de infracción podría configurarse y cuál es el techo legal de multa.';
+					: 'Marca lo que aplica a tu empresa para ver qué categoría de infracción podría configurarse y cuál es su tope legal por infracción.';
 
-		return { ...tone, active, graves, leves, total, rank, rationale };
+		return { ...tone, active, graves, leves, rank, rationale, cap, accumTotal };
 	});
 
 	const reduceMotion =
 		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const exposure = new Tween(
-		untrack(() => simulation.total),
-		{ duration: reduceMotion ? 0 : 650, easing: cubicOut }
+	const capTween = new Tween(
+		untrack(() => simulation.cap),
+		{ duration: reduceMotion ? 0 : 550, easing: cubicOut }
+	);
+	const accumTween = new Tween(
+		untrack(() => simulation.accumTotal),
+		{ duration: reduceMotion ? 0 : 550, easing: cubicOut }
 	);
 	$effect(() => {
-		exposure.target = simulation.total;
+		capTween.target = simulation.cap;
+		accumTween.target = simulation.accumTotal;
 	});
-
 	const services: {
 		index: string;
 		title: string;
@@ -875,7 +883,7 @@
 		<div class="section__head">
 			<h2 class="section__title" id="titulo-simulador">Simulador de riesgo técnico-legal</h2>
 			<p class="section__lede">
-				Marca lo que ocurre en tus sistemas y revisa, según el texto de la Ley N° 21.719, en qué categoría de infracción podría caer cada brecha y cuál es el techo legal de multa.
+				Marca lo que ocurre en tus sistemas y revisa, según el texto de la Ley N° 21.719, en qué categoría de infracción podría caer cada brecha y cuál es su tope de multa.
 			</p>
 		</div>
 
@@ -900,7 +908,7 @@
 											{item.duty} · {item.infraction} · {SEVERITY[item.severity].label}
 										</span>
 									</span>
-									<span class="sim-option__impact">+{fmt(SEVERITY[item.severity].cap)}</span>
+									<span class="sim-option__impact">hasta {fmt(SEVERITY[item.severity].cap)}</span>
 								</label>
 							{/each}
 						</div>
@@ -914,12 +922,11 @@
 				style={`--sim-tone: ${simulation.color}; --sim-ink: ${simulation.ink}`}
 			>
 				<p class="visually-hidden" aria-live="polite">
-					{simulation.level}. Techo legal acumulable: {fmt(simulation.total)} UTM, con {simulation.graves}
-					brechas graves y {simulation.leves} leves.
+					{simulation.level}. Tope por infracción: hasta {fmt(simulation.cap)} UTM. {simulation.graves} brechas graves y {simulation.leves} leves marcadas.
 				</p>
 
 				<div class="simulator__result-head">
-					<span class="simulator__result-label">Techo legal de multa</span>
+					<span class="simulator__result-label">Tope legal por infracción (art. 35)</span>
 					<span class="simulator__badge">
 						{#if simulation.alert}
 							<AlertTriangle size={15} strokeWidth={1.5} aria-hidden="true" />
@@ -932,25 +939,34 @@
 
 				<div class="simulator__figure" aria-hidden="true">
 					<p class="simulator__cap">
-						<span class="simulator__cap-prefix">hasta</span>
-						<span class="simulator__cap-num">{fmt(exposure.current)}</span>
+						{#if simulation.rank > 0}
+							<span class="simulator__cap-prefix">hasta</span>
+						{/if}
+						<span class="simulator__cap-num">{fmt(capTween.current)}</span>
 						<span class="simulator__cap-unit">UTM</span>
 					</p>
 					<p class="simulator__count">
-						{simulation.active.length === 0
-							? 'Ninguna brecha marcada'
-							: `${simulation.active.length} ${simulation.active.length === 1 ? 'brecha marcada' : 'brechas marcadas'}: ${simulation.graves} ${simulation.graves === 1 ? 'grave' : 'graves'} y ${simulation.leves} ${simulation.leves === 1 ? 'leve' : 'leves'}`}
+						{#if simulation.active.length === 0}
+							Ninguna brecha marcada
+						{:else}
+							{simulation.active.length} {simulation.active.length === 1 ? 'brecha marcada' : 'brechas marcadas'} ({simulation.graves} {simulation.graves === 1 ? 'grave' : 'graves'} y {simulation.leves} {simulation.leves === 1 ? 'leve' : 'leves'})
+						{/if}
 					</p>
 				</div>
 
-				<div class="simulator__scale" aria-hidden="true">
-					<div class="simulator__meter">
-						<span
-							class="simulator__meter-fill"
-							style={`transform: scaleX(${Math.min(1, exposure.current / SIM_MAX_TOTAL)})`}
-						></span>
+				{#if simulation.active.length >= 2}
+					<div class="simulator__accum">
+						<p class="simulator__accum-text">
+							Si la Agencia las trata como conductas independientes, los topes se acumulan (art. 37): suma teórica de hasta <strong>{fmt(accumTween.current)} UTM</strong>.
+						</p>
+						<div class="simulator__meter" aria-hidden="true">
+							<span
+								class="simulator__meter-fill"
+								style={`transform: scaleX(${Math.min(1, accumTween.current / SIM_MAX_ACCUM)})`}
+							></span>
+						</div>
 					</div>
-				</div>
+				{/if}
 
 				<ol class="simulator__levels" aria-label="Categorías de infracción según la ley">
 					<li class:is-reached={simulation.rank >= 1}>
@@ -979,7 +995,7 @@
 										{item.short}
 										<small>{item.infraction}</small>
 									</span>
-									<strong>+{fmt(SEVERITY[item.severity].cap)}</strong>
+									<strong>hasta {fmt(SEVERITY[item.severity].cap)}</strong>
 								</li>
 							{/each}
 						</ul>
@@ -989,7 +1005,7 @@
 				<a class="btn" href="#evaluacion">Solicitar evaluación</a>
 
 				<p class="simulator__disclaimer">
-					Basado en el texto de la Ley N° 21.719 (arts. 34 bis, 34 ter, 34 quáter, 35 y 37). Si varias brechas nacen de una misma conducta, se aplica una sola multa, la de la infracción más grave; las conductas independientes acumulan sanciones. La Agencia fija el monto real según la gravedad, el perjuicio, el número de titulares afectados, los datos sensibles y la capacidad económica. Es una orientación, no asesoría legal ni una predicción de multa.
+					Basado en el texto de la Ley N° 21.719 (arts. 34 bis, 34 ter, 34 quáter, 35 y 37). Los topes son máximos por infracción, no montos esperados. Si varias brechas nacen de una misma conducta, se aplica una sola multa, la de la infracción más grave; solo las conductas independientes acumulan sanciones. La Agencia fija el monto real según la gravedad, el perjuicio, el número de titulares afectados, los datos sensibles y la capacidad económica. Es una orientación, no asesoría legal ni una predicción de multa.
 				</p>
 			</aside>
 		</div>
