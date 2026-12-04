@@ -2305,3 +2305,86 @@ dd.mono-value {
 
 .reveal[data-reveal-box] { filter: none; transform: translate3d(0, 1.5rem, 0); }
 .reveal[data-reveal-box].is-visible { transform: none; }
+
+/* Simulador: base legal por opción y categorías de infracción */
+.sim-option__body {
+  display: grid;
+  gap: var(--space-3xs);
+  flex: 1;
+  min-width: 0;
+}
+
+.sim-option__cite {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.sim-option--active .sim-option__cite {
+  color: var(--color-navy-ink-2);
+}
+
+.simulator__figure {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.simulator__cap-prefix {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--color-navy-ink-2);
+}
+
+.simulator__count {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-navy-ink-2);
+}
+
+.simulator__levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.simulator__levels li {
+  display: grid;
+  gap: var(--space-3xs);
+  align-content: start;
+  padding: var(--space-xs);
+  border: var(--rule-hair) solid var(--color-navy-rule);
+  border-radius: var(--radius-control);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+  color: var(--color-navy-ink-2);
+  transition: border-color var(--dur-long) var(--ease-out), background-color var(--dur-long) var(--ease-out);
+}
+
+.simulator__levels li strong {
+  font-size: var(--text-sm);
+  color: var(--color-navy-ink);
+}
+
+.simulator__levels li.is-reached {
+  border-color: var(--sim-tone, var(--color-alert));
+  background: color-mix(in oklch, var(--sim-tone, var(--color-alert)) 22%, transparent);
+}
+
+.simulator__levels li.is-conditional {
+  border-style: dashed;
+}
+
+.simulator__drivers-list small {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-navy-ink-2);
+}
+
+@media (max-width: 40rem) {
+  .simulator__levels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

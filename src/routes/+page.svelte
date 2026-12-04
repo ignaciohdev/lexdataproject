@@ -119,13 +119,13 @@
 			figure: '20.000 UTM',
 			title: 'Tope por infracción gravísima',
 			detail:
-				'Sanción máxima por tratar datos sin base legal o sin consentimiento acreditable, triplicable en caso de reincidencia.'
+				'Sanción máxima para infracciones gravísimas, como el tratamiento fraudulento o el uso malicioso de datos. Tratar datos sin consentimiento o sin base legal es grave: hasta 10.000 UTM. La reincidencia puede triplicar la multa.'
 		},
 		{
 			figure: '2 Días Hábiles',
-			title: 'Bloqueo temporal ARSOPB',
+			title: 'Respuesta a bloqueo temporal',
 			detail:
-				'Si un titular exige suspender o suprimir sus datos, tu sistema debe ejecutarlo de verdad, no solo ocultarlos de la pantalla.'
+				'Ante una solicitud fundada de bloqueo temporal, debes responder en 2 días hábiles y no tratar esos datos mientras se resuelve. Tu sistema debe poder hacerlo de verdad, no solo ocultarlos de la pantalla (art. 11).'
 		},
 		{
 			figure: 'Sin Dilaciones',
@@ -271,124 +271,157 @@
 	];
 
 	// Simulador de exposición (Svelte 5 Runes)
-	// Cada respuesta suma o resta una exposición referencial en UTM, con tope en 20.000 UTM
-	// (máximo legal por infracción gravísima). Es una escala orientativa, no una predicción de multa.
-	type PlatformKind = 'web' | 'store' | 'sensitive';
-	type DocKind = 'none' | 'policies' | 'partial' | 'audited';
-	type TechKey = 'noConsentVersion' | 'fakeDelete' | 'sensitiveFields' | 'unmappedThirdParties';
+	// Base legal: Ley N° 21.719, arts. 34 bis (leves, hasta 5.000 UTM), 34 ter (graves, hasta 10.000 UTM),
+	// 34 quáter (gravísimas, hasta 20.000 UTM), 35 (sanciones) y 37 (las conductas independientes acumulan
+	// sanciones; una misma conducta con varias infracciones recibe una sola multa, la más grave).
+	// Cada brecha marcada suma el tope de la categoría en que podría calificar. Es un techo legal
+	// orientativo, no una predicción de multa. Las gravísimas exigen fraude, malicia o dolo y no se asignan.
+	type Severity = 'leve' | 'grave';
 
-	const SIM_MAX_UTM = 20000;
+	const SEVERITY: Record<Severity, { label: string; cap: number }> = {
+		leve: { label: 'Leve', cap: 5000 },
+		grave: { label: 'Grave', cap: 10000 }
+	};
+
+	interface SimItem {
+		id: string;
+		short: string;
+		label: string;
+		duty: string;
+		infraction: string;
+		severity: Severity;
+	}
+
+	const simGroups: { title: string; items: SimItem[] }[] = [
+		{
+			title: 'Consentimiento y datos',
+			items: [
+				{
+					id: 'consent',
+					short: 'Consentimiento no acreditable',
+					label: 'No puedo demostrar cuándo, cómo y bajo qué versión de la política aceptó cada usuario',
+					duty: 'Art. 12 (carga de la prueba)',
+					infraction: 'Art. 34 ter a)',
+					severity: 'grave'
+				},
+				{
+					id: 'sensitive',
+					short: 'Datos sensibles sin consentimiento expreso',
+					label:
+						'Trato datos sensibles (salud, biométricos, financieros) sin consentimiento expreso y separado',
+					duty: 'Art. 16',
+					infraction: 'Art. 34 ter a)',
+					severity: 'grave'
+				},
+				{
+					id: 'retention',
+					short: 'Datos innecesarios o sin plazo de conservación',
+					label: 'Guardo datos que ya no necesito, sin un plazo de conservación definido',
+					duty: 'Art. 3° c) y 14 quáter',
+					infraction: 'Art. 34 ter c)',
+					severity: 'grave'
+				}
+			]
+		},
+		{
+			title: 'Derechos de los titulares',
+			items: [
+				{
+					id: 'fakeDelete',
+					short: 'Borrado aparente (solo desactivar cuenta)',
+					label:
+						'Al eliminar un usuario solo desactivo su cuenta; sus datos siguen en otras tablas o respaldos',
+					duty: 'Art. 7° (supresión)',
+					infraction: 'Art. 34 ter e)',
+					severity: 'grave'
+				},
+				{
+					id: 'channel',
+					short: 'Sin canal operativo de derechos',
+					label:
+						'No tengo un canal operativo para recibir y responder solicitudes de los titulares en plazo',
+					duty: 'Art. 11 (30 días corridos; bloqueo en 2 días hábiles)',
+					infraction: 'Art. 34 bis b) y c)',
+					severity: 'leve'
+				}
+			]
+		},
+		{
+			title: 'Seguridad y terceros',
+			items: [
+				{
+					id: 'security',
+					short: 'Medidas de seguridad insuficientes',
+					label: 'Los datos personales no están cifrados ni tienen control de acceso por roles',
+					duty: 'Art. 14 quinquies',
+					infraction: 'Art. 34 ter j)',
+					severity: 'grave'
+				},
+				{
+					id: 'thirdParties',
+					short: 'Terceros o extranjero sin contrato ni inventario',
+					label:
+						'Comparto datos con terceros o servidores en el extranjero (CRM, nube, publicidad) sin contrato ni inventario',
+					duty: 'Arts. 15 bis y 27',
+					infraction: 'Art. 34 ter b) y m)',
+					severity: 'grave'
+				},
+				{
+					id: 'breach',
+					short: 'Sin protocolo de reporte de vulneraciones',
+					label: 'No tengo un protocolo para reportar a la Agencia las vulneraciones de seguridad',
+					duty: 'Art. 14 sexies',
+					infraction: 'Art. 34 ter k)',
+					severity: 'grave'
+				}
+			]
+		},
+		{
+			title: 'Transparencia',
+			items: [
+				{
+					id: 'policy',
+					short: 'Política de privacidad incompleta',
+					label: 'Mi política de privacidad no incluye todo lo que exige la ley',
+					duty: 'Art. 14 ter',
+					infraction: 'Art. 34 bis a)',
+					severity: 'leve'
+				}
+			]
+		}
+	];
+
+	const simItems = simGroups.flatMap((group) => group.items);
+	const SIM_MAX_TOTAL = simItems.reduce((sum, item) => sum + SEVERITY[item.severity].cap, 0);
 	const utmFormat = new Intl.NumberFormat('es-CL');
 	const fmt = (value: number) => utmFormat.format(Math.round(value));
 
-	const platformOptions: { id: PlatformKind; label: string; utm: number }[] = [
-		{ id: 'web', label: 'Sitio web / Formularios', utm: 1500 },
-		{ id: 'store', label: 'Tienda online / App propia', utm: 3000 },
-		{ id: 'sensitive', label: 'Plataforma digital / Sistema con datos sensibles', utm: 5000 }
-	];
-
-	const techRisks: { key: TechKey; label: string; utm: number }[] = [
-		{
-			key: 'noConsentVersion',
-			label: 'No guardamos qué versión de la política aceptó cada usuario',
-			utm: 3500
-		},
-		{
-			key: 'fakeDelete',
-			label: 'Al eliminar un usuario solo desactivamos su cuenta, sin borrar sus datos',
-			utm: 3000
-		},
-		{
-			key: 'sensitiveFields',
-			label: 'Almacenamos RUT, datos de salud, biométricos o financieros',
-			utm: 4000
-		},
-		{
-			key: 'unmappedThirdParties',
-			label: 'Enviamos datos a terceros (CRM, pasarelas, publicidad) sin inventario técnico',
-			utm: 3000
-		}
-	];
-
-	const docOptions: { id: DocKind; label: string; utm: number }[] = [
-		{ id: 'none', label: 'Sin políticas ni Matriz RAT', utm: 3500 },
-		{ id: 'policies', label: 'Solo políticas redactadas, sin revisión técnica', utm: 2500 },
-		{ id: 'partial', label: 'Revisión parcial', utm: 1000 },
-		{ id: 'audited', label: 'Auditoría técnica reciente de código y base de datos', utm: 500 }
-	];
-
-	let simPlatform = $state<PlatformKind>('store');
-	let simDocs = $state<DocKind>('policies');
-	let simTech = $state<Record<TechKey, boolean>>({
-		noConsentVersion: true,
-		fakeDelete: false,
-		sensitiveFields: false,
-		unmappedThirdParties: false
-	});
+	let simChecked = $state<Record<string, boolean>>({ consent: true, policy: true });
 
 	const simulation = $derived.by(() => {
-		const contributions: { id: string; label: string; utm: number }[] = [];
+		const active = simItems
+			.filter((item) => simChecked[item.id])
+			.sort((a, b) => SEVERITY[b.severity].cap - SEVERITY[a.severity].cap);
+		const graves = active.filter((item) => item.severity === 'grave').length;
+		const leves = active.length - graves;
+		const total = active.reduce((sum, item) => sum + SEVERITY[item.severity].cap, 0);
+		const rank = graves > 0 ? 2 : leves > 0 ? 1 : 0;
 
-		const platform = platformOptions.find((o) => o.id === simPlatform)!;
-		contributions.push({ id: `plat-${platform.id}`, label: platform.label, utm: platform.utm });
+		const tone =
+			rank === 2
+				? { level: 'Grave', color: 'var(--color-alert)', ink: 'var(--color-navy-ink)', alert: true }
+				: rank === 1
+					? { level: 'Leve', color: 'oklch(78% 0.15 78)', ink: 'var(--color-navy)', alert: true }
+					: { level: 'Sin brechas', color: 'var(--color-success)', ink: 'var(--color-navy-ink)', alert: false };
 
-		for (const risk of techRisks) {
-			if (simTech[risk.key]) contributions.push({ id: risk.key, label: risk.label, utm: risk.utm });
-		}
+		const rationale =
+			rank === 2
+				? 'Al menos una de las brechas marcadas podría calificar como infracción grave (hasta 10.000 UTM cada una). Verificarlas en el código y en la base de datos es lo que permite corregirlas antes de la entrada en vigencia.'
+				: rank === 1
+					? 'Las brechas marcadas podrían calificar como infracciones leves (amonestación escrita o multa de hasta 5.000 UTM). Son las más simples de corregir.'
+					: 'Marca lo que aplica a tu empresa para ver qué categoría de infracción podría configurarse y cuál es el techo legal de multa.';
 
-		const doc = docOptions.find((o) => o.id === simDocs)!;
-		contributions.push({ id: `doc-${doc.id}`, label: doc.label, utm: doc.utm });
-
-		const raw = contributions.reduce((sum, item) => sum + item.utm, 0);
-		const total = Math.min(SIM_MAX_UTM, raw);
-		const drivers = [...contributions].sort((a, b) => b.utm - a.utm).slice(0, 3);
-
-		if (total < 6000) {
-			return {
-				total,
-				drivers,
-				level: 'Baja',
-				color: 'var(--color-success)',
-				ink: 'var(--color-navy-ink)',
-				alert: false,
-				rationale:
-					'Tu superficie de riesgo es menor. Aun así conviene verificar el registro de consentimiento y el flujo de eliminación antes de la entrada en vigencia.'
-			};
-		}
-		if (total < 12000) {
-			return {
-				total,
-				drivers,
-				level: 'Media',
-				color: 'oklch(78% 0.15 78)',
-				ink: 'var(--color-navy)',
-				alert: true,
-				rationale:
-					'Hay brechas que un documento legal por sí solo no cubre. Verificar el código y la base de datos te permite priorizar qué corregir primero.'
-			};
-		}
-		if (total < 17000) {
-			return {
-				total,
-				drivers,
-				level: 'Alta',
-				color: 'var(--color-alert)',
-				ink: 'var(--color-navy-ink)',
-				alert: true,
-				rationale:
-					'Tus sistemas presentan brechas técnicas que una política de privacidad no resuelve. Conviene revisar el código, la estructura de la base de datos y los flujos de eliminación.'
-			};
-		}
-		return {
-			total,
-			drivers,
-			level: 'Crítica',
-			color: 'var(--color-alert)',
-			ink: 'var(--color-navy-ink)',
-			alert: true,
-			rationale:
-				'Combinas datos sensibles, borrado aparente o terceros sin control. Es el escenario con mayor exposición ante una fiscalización.'
-		};
+		return { ...tone, active, graves, leves, total, rank, rationale };
 	});
 
 	const reduceMotion =
@@ -842,64 +875,37 @@
 		<div class="section__head">
 			<h2 class="section__title" id="titulo-simulador">Simulador de riesgo técnico-legal</h2>
 			<p class="section__lede">
-				Evalúa en un minuto la exposición de tu plataforma y descubre por dónde partir antes de las fiscalizaciones de octubre de 2027.
+				Marca lo que ocurre en tus sistemas y revisa, según el texto de la Ley N° 21.719, en qué categoría de infracción podría caer cada brecha y cuál es el techo legal de multa.
 			</p>
 		</div>
 
 		<div class="simulator">
 			<div class="simulator__controls">
-				<fieldset class="sim-group">
-					<legend class="sim-group__legend"><span class="sim-group__num">1</span> Tipo de plataforma</legend>
-					<div class="sim-options">
-						{#each platformOptions as option (option.id)}
-							<label class="sim-option" class:sim-option--active={simPlatform === option.id}>
-								<input
-									class="visually-hidden"
-									type="radio"
-									name="sim-platform"
-									value={option.id}
-									checked={simPlatform === option.id}
-									onchange={() => (simPlatform = option.id)}
-								/>
-								<span class="sim-option__label">{option.label}</span>
-								<span class="sim-option__impact">+{fmt(option.utm)} UTM</span>
-							</label>
-						{/each}
-					</div>
-				</fieldset>
-
-				<fieldset class="sim-group">
-					<legend class="sim-group__legend"><span class="sim-group__num">2</span> Estado técnico actual</legend>
-					<div class="sim-options">
-						{#each techRisks as risk (risk.key)}
-							<label class="sim-option sim-option--check" class:sim-option--active={simTech[risk.key]}>
-								<input class="visually-hidden" type="checkbox" bind:checked={simTech[risk.key]} />
-								<span class="sim-option__label">{risk.label}</span>
-								<span class="sim-option__impact">+{fmt(risk.utm)} UTM</span>
-							</label>
-						{/each}
-					</div>
-				</fieldset>
-
-				<fieldset class="sim-group">
-					<legend class="sim-group__legend"><span class="sim-group__num">3</span> Respaldo documental y técnico</legend>
-					<div class="sim-options">
-						{#each docOptions as option (option.id)}
-							<label class="sim-option" class:sim-option--active={simDocs === option.id}>
-								<input
-									class="visually-hidden"
-									type="radio"
-									name="sim-docs"
-									value={option.id}
-									checked={simDocs === option.id}
-									onchange={() => (simDocs = option.id)}
-								/>
-								<span class="sim-option__label">{option.label}</span>
-								<span class="sim-option__impact">+{fmt(option.utm)} UTM</span>
-							</label>
-						{/each}
-					</div>
-				</fieldset>
+				{#each simGroups as group, groupIndex (group.title)}
+					<fieldset class="sim-group">
+						<legend class="sim-group__legend">
+							<span class="sim-group__num">{groupIndex + 1}</span>
+							{group.title}
+						</legend>
+						<div class="sim-options">
+							{#each group.items as item (item.id)}
+								<label
+									class="sim-option sim-option--check"
+									class:sim-option--active={simChecked[item.id]}
+								>
+									<input class="visually-hidden" type="checkbox" bind:checked={simChecked[item.id]} />
+									<span class="sim-option__body">
+										<span class="sim-option__label">{item.label}</span>
+										<span class="sim-option__cite">
+											{item.duty} · {item.infraction} · {SEVERITY[item.severity].label}
+										</span>
+									</span>
+									<span class="sim-option__impact">+{fmt(SEVERITY[item.severity].cap)}</span>
+								</label>
+							{/each}
+						</div>
+					</fieldset>
+				{/each}
 			</div>
 
 			<aside
@@ -908,58 +914,82 @@
 				style={`--sim-tone: ${simulation.color}; --sim-ink: ${simulation.ink}`}
 			>
 				<p class="visually-hidden" aria-live="polite">
-					Exposición {simulation.level}: aproximadamente {fmt(simulation.total)} UTM.
+					{simulation.level}. Techo legal acumulable: {fmt(simulation.total)} UTM, con {simulation.graves}
+					brechas graves y {simulation.leves} leves.
 				</p>
 
 				<div class="simulator__result-head">
-					<span class="simulator__result-label">Exposición referencial a multas</span>
+					<span class="simulator__result-label">Techo legal de multa</span>
 					<span class="simulator__badge">
 						{#if simulation.alert}
 							<AlertTriangle size={15} strokeWidth={1.5} aria-hidden="true" />
 						{:else}
 							<CheckCircle2 size={15} strokeWidth={1.5} aria-hidden="true" />
 						{/if}
-						<span>Exposición {simulation.level}</span>
+						<span>{simulation.level === 'Sin brechas' ? 'Sin brechas marcadas' : `Categoría ${simulation.level}`}</span>
 					</span>
 				</div>
 
-				<p class="simulator__cap" aria-hidden="true">
-					<span class="simulator__cap-num">≈ {fmt(exposure.current)}</span>
-					<span class="simulator__cap-unit">UTM</span>
-				</p>
+				<div class="simulator__figure" aria-hidden="true">
+					<p class="simulator__cap">
+						<span class="simulator__cap-prefix">hasta</span>
+						<span class="simulator__cap-num">{fmt(exposure.current)}</span>
+						<span class="simulator__cap-unit">UTM</span>
+					</p>
+					<p class="simulator__count">
+						{simulation.active.length === 0
+							? 'Ninguna brecha marcada'
+							: `${simulation.active.length} ${simulation.active.length === 1 ? 'brecha marcada' : 'brechas marcadas'}: ${simulation.graves} ${simulation.graves === 1 ? 'grave' : 'graves'} y ${simulation.leves} ${simulation.leves === 1 ? 'leve' : 'leves'}`}
+					</p>
+				</div>
 
 				<div class="simulator__scale" aria-hidden="true">
 					<div class="simulator__meter">
 						<span
 							class="simulator__meter-fill"
-							style={`transform: scaleX(${Math.min(1, exposure.current / SIM_MAX_UTM)})`}
+							style={`transform: scaleX(${Math.min(1, exposure.current / SIM_MAX_TOTAL)})`}
 						></span>
 					</div>
-					<div class="simulator__ticks">
-						<span style="left: 25%">5.000</span>
-						<span style="left: 50%">10.000</span>
-						<span style="left: 100%">20.000</span>
-					</div>
 				</div>
+
+				<ol class="simulator__levels" aria-label="Categorías de infracción según la ley">
+					<li class:is-reached={simulation.rank >= 1}>
+						<strong>Leve</strong>
+						<span>hasta 5.000</span>
+					</li>
+					<li class:is-reached={simulation.rank >= 2}>
+						<strong>Grave</strong>
+						<span>hasta 10.000</span>
+					</li>
+					<li class="is-conditional">
+						<strong>Gravísima</strong>
+						<span>hasta 20.000 · requiere dolo o fraude</span>
+					</li>
+				</ol>
 
 				<p class="simulator__rationale">{simulation.rationale}</p>
 
-				<div class="simulator__drivers">
-					<h3 class="simulator__drivers-title">Lo que más pesa en tu resultado</h3>
-					<ul class="simulator__drivers-list">
-						{#each simulation.drivers as driver (driver.id)}
-							<li animate:flip={{ duration: reduceMotion ? 0 : 300 }}>
-								<span>{driver.label}</span>
-								<strong>+{fmt(driver.utm)}</strong>
-							</li>
-						{/each}
-					</ul>
-				</div>
+				{#if simulation.active.length > 0}
+					<div class="simulator__drivers">
+						<h3 class="simulator__drivers-title">Brechas marcadas y su base legal</h3>
+						<ul class="simulator__drivers-list">
+							{#each simulation.active as item (item.id)}
+								<li animate:flip={{ duration: reduceMotion ? 0 : 300 }}>
+									<span>
+										{item.short}
+										<small>{item.infraction}</small>
+									</span>
+									<strong>+{fmt(SEVERITY[item.severity].cap)}</strong>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				{/if}
 
 				<a class="btn" href="#evaluacion">Solicitar evaluación</a>
 
 				<p class="simulator__disclaimer">
-					Escala orientativa del peso relativo de tus brechas. No es una predicción de multa: la sanción real depende de cada caso y la determina la Agencia de Protección de Datos Personales. Tope legal: 20.000 UTM.
+					Basado en el texto de la Ley N° 21.719 (arts. 34 bis, 34 ter, 34 quáter, 35 y 37). Si varias brechas nacen de una misma conducta, se aplica una sola multa, la de la infracción más grave; las conductas independientes acumulan sanciones. La Agencia fija el monto real según la gravedad, el perjuicio, el número de titulares afectados, los datos sensibles y la capacidad económica. Es una orientación, no asesoría legal ni una predicción de multa.
 				</p>
 			</aside>
 		</div>
